@@ -114,6 +114,31 @@
     .tile .v { font-size: 26px; }
     .dn, #sessions { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
   }
+
+  .jump { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 14px; position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0; }
+  .jump a { text-decoration: none; font-size: 13px; font-weight: 600; color: var(--ink2); padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); }
+  .jump a:hover { background: var(--surface2); }
+  .sec { font: 700 22px/1.2 var(--display); margin: 34px 0 2px; scroll-margin-top: 56px; }
+  .sec + .lead { color: var(--ink3); font-size: 13.5px; margin: 0 0 4px; }
+  .callouts { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+  .callouts li { background: var(--surface2); border-radius: 10px; padding: 9px 12px; font-size: 14px; color: var(--ink2); }
+  .callouts b { color: var(--ink); }
+  .stats { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; margin: 14px 0 0; font-size: 14px; }
+  .stats dt { color: var(--ink2); }
+  .stats dd { margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+  .hm { display: grid; grid-template-columns: 34px repeat(24, minmax(0, 1fr)); gap: 2px; margin-top: 14px; font-size: 10.5px; color: var(--ink3); }
+  .hm div { height: 22px; border-radius: 3px; display: grid; place-items: center; }
+  .hm .c { background: rgba(var(--heat), .06); }
+  .hm .lb { justify-content: start; }
+  .lift-up { color: var(--good); font-weight: 600; }
+  .lift-down { color: var(--warn); font-weight: 600; }
+  .muted { color: var(--ink3); }
+  .prefs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 18px; }
+  .prefs h3 { font-size: 12px; font-weight: 600; color: var(--ink3); text-transform: uppercase; letter-spacing: .06em; margin: 16px 0 0; }
+  .prefs .rank { margin-top: 8px; }
+  .row3 th, .row3 td { padding-left: 8px; padding-right: 8px; }
+  .row3 th:first-child, .row3 td:first-child { padding-left: 18px; }
+  @media (max-width: 860px) { .prefs { grid-template-columns: minmax(0, 1fr); } .hm { font-size: 9px; } .hm div { height: 16px; } }
 </style>
 </head>
 <body>
@@ -147,9 +172,13 @@
     <button class="btn" id="logout" type="button" title="Forget the token on this device">Lock</button>
   </header>
 
+  <nav class="jump" aria-label="Sections">
+    <a href="#overview">Overview</a><a href="#revenue">Revenue</a><a href="#acquisition">Acquisition</a><a href="#engagement">Engagement</a><a href="#retention">Retention drivers</a><a href="#features">Features</a><a href="#errors-sec">Errors</a>
+  </nav>
+
   <p class="note" id="note" hidden></p>
 
-  <section class="tiles" aria-label="Headline numbers">
+  <section class="tiles" aria-label="Headline numbers" id="overview" style="scroll-margin-top:56px">
     <div class="tile"><div class="k">Active today</div><div class="v num" id="t-dau">–</div><div class="s" id="t-dau-s">&nbsp;</div></div>
     <div class="tile"><div class="k">Active last 7 days</div><div class="v num" id="t-wau">–</div><div class="s" id="t-wau-s">&nbsp;</div></div>
     <div class="tile"><div class="k">Active last 30 days</div><div class="v num" id="t-mau">–</div><div class="s" id="t-mau-s">&nbsp;</div></div>
@@ -197,6 +226,106 @@
     <section class="card"><h2>Language</h2><p class="sub">Device locale</p><ul class="rank" id="locales"></ul></section>
   </div>
 
+  <p class="note" id="ins-note" hidden></p>
+
+  <h2 class="sec" id="revenue">Revenue</h2>
+  <p class="lead">Installs that started in the selected range, followed through the paywall and trial</p>
+  <section class="tiles" aria-label="Revenue numbers">
+    <div class="tile"><div class="k">Install → trial</div><div class="v num" id="m-trial">–</div><div class="s" id="m-trial-s">&nbsp;</div></div>
+    <div class="tile"><div class="k">Checkout → trial</div><div class="v num" id="m-co">–</div><div class="s" id="m-co-s">&nbsp;</div></div>
+    <div class="tile"><div class="k">Trials from onboarding</div><div class="v num" id="m-onb">–</div><div class="s" id="m-onb-s">&nbsp;</div></div>
+    <div class="tile"><div class="k">Pro now (this range)</div><div class="v num" id="m-pro">–</div><div class="s" id="m-pro-s">&nbsp;</div></div>
+  </section>
+  <div class="row2">
+    <section class="card"><h2>Conversion funnel</h2><p class="sub">Share of installs in the range reaching each step</p><ul class="rank" id="m-funnel"></ul></section>
+    <section class="card"><h2>Trials per day</h2><p class="sub">Installs that started a trial that day. Hover for that day's installs and rate.</p><div class="chart" id="m-chart" style="height:190px"><div class="tip" id="m-tip"></div></div></section>
+  </div>
+  <div class="row2">
+    <section class="card"><h2>Products</h2><p class="sub">Installs per step of the App Store sheet, by product</p><div class="tablewrap"><table id="m-products"></table></div></section>
+    <section class="card"><h2>Where trials start</h2><p class="sub">Paywall placement, installs that opened it and that started a trial from it</p><div class="tablewrap"><table id="m-placements"></table></div></section>
+  </div>
+  <div class="row2">
+    <section class="card"><h2>Time to trial</h2><p class="sub">Days from install to the first trial</p><ul class="rank" id="m-ttt"></ul></section>
+    <section class="card"><h2>Onboarding trial button</h2><p class="sub">What happened when people tapped start trial on the app's own trial screen</p><ul class="rank" id="m-direct"></ul></section>
+  </div>
+
+  <h2 class="sec" id="acquisition">Acquisition</h2>
+  <p class="lead">Where installs in the range come from, and how each group converts and comes back</p>
+  <section class="card">
+    <h2>Install source</h2>
+    <p class="sub">From AppsFlyer. "Unknown" means the install has not run a build that reports attribution yet.</p>
+    <div class="tablewrap"><table id="a-sources"></table></div>
+  </section>
+  <div class="row2">
+    <section class="card"><h2>Regions</h2><p class="sub">From the device time zone</p><div class="tablewrap"><table id="a-regions"></table></div></section>
+    <section class="card"><h2>Permissions</h2><p class="sub">Latest answer per install in the range</p><dl class="stats" id="a-perms"></dl><h2 style="margin-top:22px">iOS version</h2><p class="sub">Active last 30 days</p><ul class="rank" id="a-ios"></ul></section>
+  </div>
+  <section class="card">
+    <h2>Top time zones</h2>
+    <p class="sub">The closest thing to country without collecting location</p>
+    <div class="tablewrap"><table id="a-geo"></table></div>
+  </section>
+
+  <h2 class="sec" id="engagement">Engagement</h2>
+  <p class="lead">How and when people use the app in the range</p>
+  <section class="card">
+    <h2>When people open the app</h2>
+    <p class="sub">App opens by weekday and hour, in each person's own local time</p>
+    <div class="hm" id="e-heat"></div>
+  </section>
+  <div class="row3">
+    <section class="card"><h2>Session length</h2><p class="sub">Share of sessions</p><ul class="rank" id="e-len"></ul></section>
+    <section class="card"><h2>Ayahs per session</h2><p class="sub">Share of sessions</p><ul class="rank" id="e-ayahs"></ul></section>
+    <section class="card"><h2>Session detail</h2><p class="sub">All sessions in the range</p><dl class="stats" id="e-stats"></dl></section>
+  </div>
+  <div class="row2">
+    <section class="card"><h2>Last active</h2><p class="sub">Every tracked install, by the last day it opened the app</p><ul class="rank" id="e-life"></ul><ul class="callouts" id="e-life-note"></ul></section>
+    <section class="card"><h2>Days active in the first week</h2><p class="sub">Installs whose first 7 days are complete (start day not estimated)</p><ul class="rank" id="e-wk1"></ul></section>
+  </div>
+  <div class="row3">
+    <section class="card"><h2>Daily goal</h2><p class="sub">Active days where the reading goal was hit</p><dl class="stats" id="e-goal"></dl><ul class="rank" id="e-goalmin"></ul></section>
+    <section class="card"><h2>Notification opens</h2><p class="sub">Opens of the app from a notification, by kind</p><ul class="rank" id="e-notif"></ul></section>
+    <section class="card"><h2>Reminder messages</h2><p class="sub">Reminder templates that got opened</p><ul class="rank" id="e-rem"></ul></section>
+  </div>
+
+  <h2 class="sec" id="retention">What brings people back</h2>
+  <p class="lead">Installs since tracking began, excluding those with an estimated start day. These are correlations: people who do something may already be keener.</p>
+  <section class="card">
+    <h2>First-day actions</h2>
+    <p class="sub">Back the next day for installs that did each thing on their first day vs. those that didn't. Lift = how many times more likely.</p>
+    <ul class="callouts" id="r-callouts"></ul>
+    <div class="tablewrap"><table id="r-first"></table></div>
+  </section>
+  <section class="card">
+    <h2>Retention by segment</h2>
+    <p class="sub">Back next day = active on day 1. Back in week 1 = active on any of days 1–7. Only installs old enough count.</p>
+    <div class="tablewrap"><table id="r-seg"></table></div>
+  </section>
+
+  <h2 class="sec" id="features">Features and content</h2>
+  <p class="lead">What people use, in the range</p>
+  <div class="row3">
+    <section class="card"><h2>Discover themes</h2><p class="sub">Installs that opened each theme</p><ul class="rank" id="f-themes"></ul></section>
+    <section class="card"><h2>Reading plans</h2><p class="sub">Installs per plan and how far they got</p><div class="tablewrap"><table id="f-plans"></table></div></section>
+    <section class="card"><h2>Tools</h2><p class="sub">Use of the smaller features</p><dl class="stats" id="f-tools"></dl></section>
+  </div>
+  <div class="row3">
+    <section class="card"><h2>In-app promos</h2><p class="sub">Installs that saw each card and what they did</p><div class="tablewrap"><table id="f-promos"></table></div></section>
+    <section class="card"><h2>Shares</h2><p class="sub">Where people shared from</p><ul class="rank" id="f-shares"></ul></section>
+    <section class="card"><h2>Giving</h2><p class="sub">Cause votes from the Give tab</p><dl class="stats" id="f-give-s"></dl><div class="tablewrap"><table id="f-give"></table></div></section>
+  </div>
+  <section class="card">
+    <h2>Current preferences</h2>
+    <p class="sub">What installs active in the last 30 days have set right now</p>
+    <div class="prefs" id="f-prefs"></div>
+  </section>
+  <section class="card">
+    <h2>Settings changed</h2>
+    <p class="sub">Installs that changed a setting to each value in the range</p>
+    <ul class="rank" id="f-settings"></ul>
+  </section>
+
+  <h2 class="sec" id="errors-sec">Errors</h2>
   <section class="card">
     <h2>JavaScript errors</h2>
     <p class="sub">Uncaught errors reported by the app</p>
@@ -394,6 +523,261 @@
       'No errors reported');
   }
 
+  // ---------- Insights (app_insights RPC) ----------
+  const PLACES = {
+    'America/New_York': 'US Eastern', 'America/Detroit': 'US Eastern (Michigan)', 'America/Indiana/Indianapolis': 'US Eastern (Indiana)',
+    'America/Kentucky/Louisville': 'US Eastern (Kentucky)', 'America/Chicago': 'US Central', 'America/Denver': 'US Mountain',
+    'America/Phoenix': 'US Arizona', 'America/Boise': 'US Mountain (Idaho)', 'America/Los_Angeles': 'US Pacific', 'America/Anchorage': 'US Alaska',
+    'Pacific/Honolulu': 'US Hawaii', 'America/Toronto': 'Canada Eastern', 'America/Vancouver': 'Canada Pacific', 'America/Edmonton': 'Canada Mountain',
+    'America/Winnipeg': 'Canada Central', 'America/Halifax': 'Canada Atlantic', 'America/Mexico_City': 'Mexico', 'America/Sao_Paulo': 'Brazil',
+    'Europe/London': 'United Kingdom', 'Europe/Dublin': 'Ireland', 'Europe/Paris': 'France', 'Europe/Berlin': 'Germany', 'Europe/Amsterdam': 'Netherlands',
+    'Europe/Brussels': 'Belgium', 'Europe/Stockholm': 'Sweden', 'Europe/Copenhagen': 'Denmark', 'Europe/Oslo': 'Norway', 'Europe/Madrid': 'Spain',
+    'Europe/Rome': 'Italy', 'Europe/Vienna': 'Austria', 'Europe/Zurich': 'Switzerland', 'Europe/Istanbul': 'Türkiye', 'Europe/Sarajevo': 'Bosnia',
+    'Asia/Kolkata': 'India', 'Asia/Calcutta': 'India', 'Asia/Karachi': 'Pakistan', 'Asia/Dhaka': 'Bangladesh', 'Asia/Amman': 'Jordan',
+    'Asia/Dubai': 'UAE', 'Asia/Riyadh': 'Saudi Arabia', 'Asia/Qatar': 'Qatar', 'Asia/Kuwait': 'Kuwait', 'Asia/Bahrain': 'Bahrain', 'Asia/Muscat': 'Oman',
+    'Asia/Beirut': 'Lebanon', 'Asia/Baghdad': 'Iraq', 'Asia/Damascus': 'Syria', 'Asia/Gaza': 'Palestine', 'Asia/Hebron': 'Palestine',
+    'Asia/Jerusalem': 'Jerusalem', 'Asia/Tehran': 'Iran', 'Asia/Kabul': 'Afghanistan', 'Asia/Jakarta': 'Indonesia', 'Asia/Kuala_Lumpur': 'Malaysia',
+    'Asia/Singapore': 'Singapore', 'Asia/Manila': 'Philippines', 'Asia/Tashkent': 'Uzbekistan', 'Asia/Almaty': 'Kazakhstan', 'Asia/Baku': 'Azerbaijan',
+    'Africa/Cairo': 'Egypt', 'Africa/Casablanca': 'Morocco', 'Africa/Algiers': 'Algeria', 'Africa/Tunis': 'Tunisia', 'Africa/Tripoli': 'Libya',
+    'Africa/Lagos': 'Nigeria', 'Africa/Nairobi': 'Kenya', 'Africa/Mogadishu': 'Somalia', 'Africa/Khartoum': 'Sudan', 'Africa/Johannesburg': 'South Africa',
+    'Africa/Addis_Ababa': 'Ethiopia', 'Africa/Dakar': 'Senegal', 'Australia/Sydney': 'Australia (Sydney)', 'Australia/Melbourne': 'Australia (Melbourne)',
+    'Australia/Brisbane': 'Australia (Brisbane)', 'Australia/Perth': 'Australia (Perth)', 'Pacific/Auckland': 'New Zealand',
+  };
+  const place = (tz) => PLACES[tz] || (tz === '?' ? 'Unknown' : String(tz).split('/').pop().replace(/_/g, ' '));
+  const SOURCES = { Unknown: 'Unknown (no attribution yet)', Organic: 'Organic', restricted: 'Meta ads (restricted detail)', 'Facebook Ads': 'Meta ads' };
+  const PLACEMENTS = { view_all_plans: 'View all plans', menu_upgrade: 'Menu upgrade', study_locked: 'Locked study feature', '(direct)': 'Onboarding trial screen' };
+  const OUTCOMES = { purchased: 'Started trial / bought', cancelled: 'Closed the App Store sheet', pending: 'Pending (Ask to Buy etc.)', failed: 'Failed' };
+  const FIRST_DAY = {
+    onboarding_complete: 'Finished onboarding', trial: 'Started a trial', ayah_save: 'Liked / saved an ayah', bookmark_add: 'Bookmarked an ayah',
+    share: 'Shared an ayah', theme_open: 'Opened a Discover theme', plan_start: 'Started a reading plan', daily_goal: 'Hit the daily goal',
+    goal_set: 'Changed the daily goal', ai_search: 'Used AI search', why_ask: 'Asked "Why this ayah?"', prayer_setup: 'Set up prayer times',
+    widget_open: 'Opened from the widget', giving_open: 'Opened Give', tutorial_done: 'Finished the reader tutorial',
+    recite_on: 'Turned recitation on', ayahs20: 'Read 20+ ayahs', min5: 'Spent 5+ minutes', notif_yes: 'Allowed notifications', att_yes: 'Allowed tracking (ATT)',
+  };
+  const PROMOS = { widget_promo: 'Widget card', recap_promo: 'Monthly recap card', prayer_nudge: 'Prayer times card' };
+  const PREFS = { mode: 'Reading mode', theme: 'Appearance', recitation: 'Recitation', reciter: 'Reciter', reminder: 'Daily reminder', prayer: 'Prayer reminders', plan: 'Active plan' };
+  const prefVal = (k, v) => v === '?' ? (k === 'plan' ? 'None' : 'Not set') : v === 'true' ? 'On' : v === 'false' ? 'Off' : v;
+  const product = (p) => String(p || '?').replace(/^com\.basim\.quranscroll\./, '');
+  const titleCase = (s) => String(s || '').replace(/[-_]/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+  const rate = (a, b, min = 1) => (b >= min ? `${pct(a, b)}%` : '–');
+  const rateN = (a, b) => (b ? `${pct(a, b)}% <span class="muted">(${fmt(a)}/${fmt(b)})</span>` : '<span class="muted">–</span>');
+  const dur = (s) => s == null ? '–' : s < 60 ? `${Math.round(s)}s` : `${(s / 60).toFixed(1)}m`;
+  const stats = (el, rows) => { el.innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join(''); };
+
+  function bars(el, tip, data, { value, tipHtml, color = 'var(--s1)' }) {
+    el.querySelector('svg')?.remove();
+    if (!data.length) return;
+    const W = el.clientWidth || 500, H = el.clientHeight || 190, L = 30, B = 22, T = 6;
+    const max = Math.max(4, ...data.map(value));
+    const step = Math.pow(10, Math.floor(Math.log10(max))) * (max / Math.pow(10, Math.floor(Math.log10(max))) > 5 ? 2 : 1);
+    const top = Math.ceil(max / step) * step;
+    const y = (v) => T + (H - T - B) * (1 - v / top);
+    const cw = (W - L) / data.length, bw = Math.max(2, Math.min(24, cw - 3));
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img">`;
+    for (let v = 0; v <= top; v += step) s += `<line class="gl" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text class="al" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+    const every = Math.ceil(data.length / (W < 520 ? 4 : 7));
+    data.forEach((d, i) => {
+      const v = value(d), x = L + i * cw + (cw - bw) / 2;
+      s += `<g class="col" data-i="${i}"><rect x="${L + i * cw}" y="${T}" width="${cw}" height="${H - T - B}" fill="transparent"/>`;
+      if (v > 0) s += `<rect class="m" x="${x}" y="${y(v)}" width="${bw}" height="${y(0) - y(v)}" rx="${Math.min(4, bw / 2)}" fill="${color}"/>`;
+      s += '</g>';
+      if ((i % every === 0 && data.length - 1 - i >= every / 2) || i === data.length - 1) {
+        s += `<text class="al" x="${L + i * cw + cw / 2}" y="${H - 6}" text-anchor="middle">${new Date(d.day + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</text>`;
+      }
+    });
+    el.insertAdjacentHTML('afterbegin', s + '</svg>');
+    el.querySelectorAll('g.col').forEach((g) => {
+      g.addEventListener('mouseenter', () => {
+        const d = data[+g.dataset.i];
+        tip.innerHTML = tipHtml(d);
+        const r = g.getBoundingClientRect(), c = el.getBoundingClientRect();
+        tip.style.left = `${Math.min(Math.max(r.left - c.left + r.width / 2, 90), c.width - 90)}px`;
+        tip.style.top = `${y(value(d))}px`;
+        tip.style.opacity = 1;
+      });
+      g.addEventListener('mouseleave', () => { tip.style.opacity = 0; });
+    });
+  }
+
+  function heatmap(el, cells) {
+    const grid = Array.from({ length: 8 }, () => Array(24).fill(0));
+    cells.forEach(([dow, h, n]) => { if (grid[dow]) grid[dow][h] = n; });
+    const max = Math.max(1, ...cells.map((c) => c[2]));
+    const days = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    let s = '<div></div>' + Array.from({ length: 24 }, (_, h) => `<div>${h % 3 === 0 ? (h === 0 ? '12a' : h < 12 ? `${h}a` : h === 12 ? '12p' : `${h - 12}p`) : ''}</div>`).join('');
+    for (let d = 1; d <= 7; d++) {
+      s += `<div class="lb">${days[d]}</div>`;
+      for (let h = 0; h < 24; h++) {
+        const n = grid[d][h], a = n ? (0.12 + 0.88 * (n / max)).toFixed(2) : 0;
+        const hr = h === 0 ? '12am' : h < 12 ? `${h}am` : h === 12 ? '12pm' : `${h - 12}pm`;
+        s += `<div class="c" title="${days[d]} ${hr}: ${fmt(n)} opens"${n ? ` style="background:rgba(var(--heat),${a})"` : ''}></div>`;
+      }
+    }
+    el.innerHTML = s;
+  }
+
+  function renderInsights(d) {
+    const m = d.money || {}, f = m.funnel || {};
+    $('ins-note').hidden = true;
+
+    // Revenue
+    const onb = (m.placements || []).find((p) => p.placement === '(direct)')?.trials || 0;
+    const allTrials = (m.placements || []).reduce((a, p) => a + p.trials, 0);
+    $('m-trial').textContent = rate(f.trial, f.installs);
+    $('m-trial-s').textContent = `${fmt(f.trial)} trials from ${fmt(f.installs)} installs`;
+    $('m-co').textContent = rate(f.trial, f.checkout);
+    $('m-co-s').textContent = `${fmt(f.checkout)} opened the App Store sheet`;
+    $('m-onb').textContent = rate(onb, allTrials);
+    $('m-onb-s').textContent = `${fmt(onb)} of ${fmt(allTrials)} trials, the rest from paywalls`;
+    $('m-pro').textContent = fmt(f.pro_now);
+    $('m-pro-s').textContent = `${rate(f.pro_now, f.installs)} of installs · ${fmt(m.lapsed)} lapsed in range`;
+    rank($('m-funnel'), [
+      { l: 'Installed', n: f.installs }, { l: 'Finished onboarding', n: f.onboarded }, { l: 'Saw a paywall or trial offer', n: f.saw_paywall },
+      { l: 'Opened the App Store sheet', n: f.checkout }, { l: 'Started a trial or subscription', n: f.trial }, { l: 'Subscribed with no trial', n: f.paid },
+    ], { label: (x) => x.l, value: (x) => x.n || 0, total: f.installs || 1, sub: (x) => pctStr(x.n, f.installs) });
+    const daily = m.daily || [];
+    bars($('m-chart'), $('m-tip'), daily, {
+      value: (x) => x.trials,
+      tipHtml: (x) => `<b>${new Date(x.day + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</b><br>${fmt(x.trials)} trials · ${fmt(x.installs)} installs · ${pctStr(x.trials, x.installs)}${x.paid ? `<br>${fmt(x.paid)} subscribed with no trial` : ''}`,
+      color: 'var(--s2)',
+    });
+    table($('m-products'), [{ t: 'Product' }, { t: 'Opened sheet', r: true }, { t: 'Abandoned', r: true }, { t: 'Trials', r: true }, { t: 'Subs', r: true }, { t: 'Converted', r: true }],
+      (m.products || []).map((p) => `<tr><td>${esc(product(p.product))}</td><td class="r num">${fmt(p.starts)}</td><td class="r num">${fmt(p.abandons)}</td><td class="r num">${fmt(p.trials)}</td><td class="r num">${fmt(p.subs)}</td><td class="r num">${rate(p.completes, p.starts)}</td></tr>`),
+      'No checkouts yet');
+    table($('m-placements'), [{ t: 'Placement' }, { t: 'Opened', r: true }, { t: 'Trials', r: true }, { t: 'Rate', r: true }],
+      (m.placements || []).map((p) => `<tr><td>${esc(PLACEMENTS[p.placement] || p.placement)}</td><td class="r num">${p.opens ? fmt(p.opens) : '–'}</td><td class="r num">${fmt(p.trials)}</td><td class="r num">${p.opens ? rate(p.trials, p.opens) : '–'}</td></tr>`),
+      'No paywall activity yet');
+    const ttt = m.time_to_trial || [], tttTotal = ttt.reduce((a, x) => a + x.users, 0);
+    rank($('m-ttt'), ttt, { label: (x) => x.bucket, value: (x) => x.users, total: tttTotal || 1, sub: (x) => pctStr(x.users, tttTotal) });
+    const dp = m.direct_purchase || [], dpTotal = dp.reduce((a, x) => a + x.count, 0);
+    rank($('m-direct'), dp, { label: (x) => OUTCOMES[x.outcome] || x.outcome, value: (x) => x.count, total: dpTotal || 1, sub: (x) => `${pctStr(x.count, dpTotal)} · ${fmt(x.users)} installs` });
+
+    // Acquisition
+    table($('a-sources'), [{ t: 'Source' }, { t: 'Campaign' }, { t: 'Installs', r: true }, { t: 'Onboarded', r: true }, { t: 'Trial', r: true }, { t: 'Pro', r: true }, { t: 'Back next day', r: true }],
+      (d.sources || []).map((s) => `<tr><td>${esc(SOURCES[s.source] || s.source)}</td><td class="muted">${esc(s.campaign || '–')}</td><td class="r num">${fmt(s.installs)}</td><td class="r num">${rate(s.onboarded, s.installs)}</td><td class="r num">${rate(s.trial, s.installs)}</td><td class="r num">${rate(s.pro, s.installs)}</td><td class="r num">${rate(s.d1, s.e1, 5)}</td></tr>`),
+      'No installs in range');
+    table($('a-regions'), [{ t: 'Region' }, { t: 'Installs', r: true }, { t: 'Trial', r: true }, { t: 'Back next day', r: true }],
+      (d.regions || []).map((r) => `<tr><td>${esc(r.region === 'America' ? 'Americas' : r.region)}</td><td class="r num">${fmt(r.installs)}</td><td class="r num">${rate(r.trial, r.installs)}</td><td class="r num">${rate(r.d1, r.e1, 5)}</td></tr>`));
+    table($('a-geo'), [{ t: 'Place' }, { t: 'Time zone' }, { t: 'Installs', r: true }, { t: 'Active last 7d', r: true }, { t: 'Trial', r: true }, { t: 'Back next day', r: true }],
+      (d.geo || []).map((g) => `<tr><td>${esc(place(g.tz))}</td><td class="muted">${esc(g.tz)}</td><td class="r num">${fmt(g.installs)}</td><td class="r num">${fmt(g.active7)}</td><td class="r num">${rate(g.trial, g.installs)}</td><td class="r num">${rate(g.d1, g.e1, 5)}</td></tr>`));
+    const p = d.permissions || {};
+    stats($('a-perms'), [
+      ['Allowed notifications', rateN(p.notif_yes, p.notif_yes + p.notif_no)],
+      ['Allowed tracking (ATT)', rateN(p.att_yes, p.att_yes + p.att_no)],
+    ]);
+    rank($('a-ios'), d.ios || [], { label: (x) => x.v, value: (x) => x.users });
+
+    // Engagement
+    heatmap($('e-heat'), d.heatmap || []);
+    const lenTotal = (d.session_len || []).reduce((a, x) => a + x.n, 0);
+    rank($('e-len'), d.session_len || [], { label: (x) => x.bucket, value: (x) => x.n, total: lenTotal || 1, sub: (x) => pctStr(x.n, lenTotal) });
+    rank($('e-ayahs'), d.session_ayahs || [], { label: (x) => `${x.bucket} ayahs`, value: (x) => x.n, total: lenTotal || 1, sub: (x) => pctStr(x.n, lenTotal) });
+    const ss = d.session_stats || {};
+    stats($('e-stats'), [
+      ['Sessions', fmt(ss.count)], ['25% are under', dur(ss.p25)], ['Median', dur(ss.p50)], ['75% are under', dur(ss.p75)], ['Top 10% last over', dur(ss.p90)],
+      ['Sessions with recitation', ss.recited_share == null ? '–' : `${ss.recited_share}%`], ['Ayahs read', fmt(ss.total_ayahs)], ['Hours in the app', fmt(ss.total_hours)],
+    ]);
+    const life = d.lifecycle || {}, lifeTotal = (life.buckets || []).reduce((a, x) => a + x.users, 0);
+    rank($('e-life'), life.buckets || [], { label: (x) => x.bucket, value: (x) => x.users, total: lifeTotal || 1, sub: (x) => pctStr(x.users, lifeTotal) });
+    $('e-life-note').innerHTML = life.eligible
+      ? `<li><b>${pctStr(life.one_day_only, life.eligible)}</b> of installs (${fmt(life.one_day_only)} of ${fmt(life.eligible)}) never came back after their first day.</li>` : '';
+    const wk = d.week1_days || [], wkTotal = wk.reduce((a, x) => a + x.users, 0);
+    rank($('e-wk1'), wkTotal >= 10 ? wk : [], { label: (x) => `${x.days} of 7 days`, value: (x) => x.users, total: wkTotal || 1, sub: (x) => pctStr(x.users, wkTotal) });
+    if (wkTotal < 10) $('e-wk1').innerHTML = `<li class="empty">Not enough complete first weeks yet (${fmt(wkTotal)} so far)</li>`;
+    const gr = d.goal_rate || {};
+    stats($('e-goal'), [['Goal hit on', rateN(gr.goal_days, gr.active_days)]]);
+    rank($('e-goalmin'), (d.goal_minutes || []).slice().sort((a, b) => +a.minutes - +b.minutes), { label: (x) => `Changed goal to ${x.minutes} min`, value: (x) => x.users });
+    rank($('e-notif'), d.notifications || [], { label: (x) => titleCase(x.kind), value: (x) => x.count, sub: (x) => `${fmt(x.users)} installs` });
+    rank($('e-rem'), d.reminders || [], { label: (x) => x.template, value: (x) => x.count });
+
+    // Retention drivers
+    const fd = (d.first_day || []).map((x) => {
+      const a = x.did_e1 ? x.did_d1 / x.did_e1 : null, b = x.not_e1 ? x.not_d1 / x.not_e1 : null;
+      return { ...x, a, b, lift: a != null && b ? a / b : null };
+    });
+    const solid = fd.filter((x) => x.did_e1 >= 10 && x.lift != null).sort((p1, p2) => p2.lift - p1.lift);
+    $('r-callouts').innerHTML = solid.slice(0, 3).map((x) =>
+      `<li><b>${esc(FIRST_DAY[x.key] || x.key)}</b> on day one: ${pct(x.did_d1, x.did_e1)}% came back the next day, vs ${pct(x.not_d1, x.not_e1)}% of everyone else (${x.lift.toFixed(1)}×).</li>`).join('');
+    const showW1 = fd.some((x) => x.did_e7 + x.not_e7 >= 30);
+    const fdRows = fd.filter((x) => x.did_e1 > 0).sort((p1, p2) => (p2.did_e1 >= 10) - (p1.did_e1 >= 10) || (p2.lift ?? 0) - (p1.lift ?? 0));
+    table($('r-first'),
+      [{ t: 'On day one they…' }, { t: 'Installs', r: true }, { t: 'Back next day: did', r: true }, { t: "didn't", r: true }, { t: 'Lift', r: true },
+        ...(showW1 ? [{ t: 'Back in week 1: did', r: true }, { t: "didn't", r: true }] : [])],
+      fdRows.map((x) => {
+        const few = x.did_e1 < 10;
+        const lift = x.lift == null ? '–' : `<span class="${few ? 'muted' : x.lift >= 1.2 ? 'lift-up' : x.lift <= 0.8 ? 'lift-down' : ''}">${x.lift.toFixed(1)}×</span>`;
+        return `<tr${few ? ' class="muted" title="Fewer than 10 installs: too few to read much into"' : ''}><td>${esc(FIRST_DAY[x.key] || x.key)}</td><td class="r num">${fmt(x.did_e1)}</td>
+          <td class="r num">${rate(x.did_d1, x.did_e1)}</td><td class="r num">${rate(x.not_d1, x.not_e1)}</td><td class="r num">${lift}</td>
+          ${showW1 ? `<td class="r num">${rate(x.did_w1, x.did_e7, 5)}</td><td class="r num">${rate(x.not_w1, x.not_e7, 5)}</td>` : ''}</tr>`;
+      }), 'Not enough data yet');
+    const seg = d.segments || [];
+    const segW1 = seg.some((x) => x.group === 'Everyone' && x.e7 >= 30);
+    let lastGroup = '';
+    table($('r-seg'), [{ t: 'Segment' }, { t: 'Group' }, { t: 'Installs', r: true }, { t: 'Back next day', r: true }, { t: 'Back in week 1', r: true }],
+      seg.map((x) => {
+        const g = x.group === lastGroup ? '' : x.group; lastGroup = x.group;
+        const label = x.group === 'Source' ? (SOURCES[x.label] || x.label) : x.label;
+        return `<tr><td><b>${esc(g)}</b></td><td>${esc(label)}</td><td class="r num">${fmt(x.e1)}</td><td class="r num">${rate(x.d1, x.e1, 5)}</td><td class="r num">${segW1 ? rate(x.w1, x.e7, 5) : '<span class="muted">soon</span>'}</td></tr>`;
+      }));
+
+    // Features and content
+    rank($('f-themes'), d.themes || [], { label: (x) => titleCase(x.theme), value: (x) => x.users, sub: (x) => `${fmt(x.count)} opens` });
+    table($('f-plans'), [{ t: 'Plan' }, { t: 'Started', r: true }, { t: '1+ day', r: true }, { t: '3+ days', r: true }, { t: 'Furthest', r: true }],
+      (d.plans || []).map((x) => `<tr><td>${esc(titleCase(x.plan))}</td><td class="r num">${fmt(x.started)}</td><td class="r num">${fmt(x.day1)}</td><td class="r num">${fmt(x.day3)}</td><td class="r num">${x.max ? `day ${x.max}` : '–'}</td></tr>`),
+      'No plans started');
+    const ai = d.ai || {};
+    stats($('f-tools'), [
+      ['AI search', `${fmt(ai.searches)} by ${fmt(ai.search_users)}`], ['Avg results per search', ai.avg_results ?? '–'], ['AI search failures', fmt(ai.search_failed)],
+      ['"Why this ayah?"', `${fmt(ai.why)} by ${fmt(ai.why_users)}`], ['Hit the "Why" lock', fmt(ai.why_locked_users)],
+      ['Daily ayah revealed', fmt(ai.daily_reveal_users)], ['Opens from widget', `${fmt(ai.widget_opens)} by ${fmt(ai.widget_open_users)}`],
+      ['Saves / unsaves', `${fmt(ai.saves)} / ${fmt(ai.unsaves)}`], ['Bookmarks', fmt(ai.bookmarks)],
+      ['Reader tutorial skipped', rateN(ai.tutorial_skipped, ai.tutorial_skipped + ai.tutorial_done)],
+      ['Streak intro skipped', rateN(ai.streak_intro_skipped, ai.streak_intro_skipped + ai.streak_intro_done)],
+      ['Streak freezes earned / used', `${fmt(ai.freeze_earned)} / ${fmt(ai.freeze_used)}`], ['Saw review prompt', fmt(ai.review_prompts)],
+      ['Monthly recap opened / finished', `${fmt(ai.recap_open_users)} / ${fmt(ai.recap_complete_users)}`], ['Creator codes applied', fmt(ai.creator_codes)],
+    ]);
+    const promos = {};
+    (d.promos || []).forEach((x) => { (promos[x.promo] ||= {})[x.action] = x.users; });
+    table($('f-promos'), [{ t: 'Card' }, { t: 'Saw', r: true }, { t: 'Tapped', r: true }, { t: 'Dismissed', r: true }],
+      Object.entries(promos).map(([k, v]) => {
+        const go = v.open ?? v.turn_on ?? 0;
+        return `<tr><td>${esc(PROMOS[k] || k)}</td><td class="r num">${v.shown != null ? fmt(v.shown) : '–'}</td><td class="r num">${fmt(go)}${v.shown ? ` <span class="muted">${pctStr(go, v.shown)}</span>` : ''}</td><td class="r num">${fmt(v.dismiss || 0)}</td></tr>`;
+      }), 'No promo activity');
+    rank($('f-shares'), d.shares || [], { label: (x) => titleCase(x.from), value: (x) => x.count, sub: (x) => `${fmt(x.users)} installs` });
+    const gv = d.giving || {};
+    stats($('f-give-s'), [['Opened Give', `${fmt(gv.open_users)} installs`]]);
+    table($('f-give'), [{ t: 'Cause' }, { t: 'Votes', r: true }, { t: 'Locked (free)', r: true }],
+      (gv.causes || []).map((x) => `<tr><td>${esc(titleCase(x.cause))}</td><td class="r num">${fmt(x.votes)}</td><td class="r num">${fmt(x.locked)}</td></tr>`), 'No votes yet');
+    const prefs = d.prefs || {};
+    $('f-prefs').innerHTML = Object.keys(PREFS).filter((k) => prefs[k]).map((k) => `<div><h3>${esc(PREFS[k])}</h3><ul class="rank" data-k="${k}"></ul></div>`).join('');
+    $('f-prefs').querySelectorAll('ul').forEach((ul) => {
+      const k = ul.dataset.k, rows = prefs[k].slice(0, 6), tot = prefs[k].reduce((a, x) => a + x.users, 0);
+      rank(ul, rows, { label: (x) => titleCase(prefVal(k, x.v)), value: (x) => x.users, total: tot || 1, sub: (x) => pctStr(x.users, tot) });
+    });
+    rank($('f-settings'), d.setting_changes || [], { label: (x) => `${x.key} → ${x.value}`, value: (x) => x.users });
+  }
+
+  async function fetchInsights() {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/app_insights`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+      body: JSON.stringify({ p_token: token, p_days: days }),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  }
+
+  let lastIns = null;
+  async function loadInsights() {
+    try {
+      lastIns = await fetchInsights();
+      renderInsights(lastIns);
+    } catch (e) {
+      $('ins-note').hidden = false;
+      $('ins-note').textContent = `Couldn’t load the detailed insights (${e.message}). The overview above is unaffected.`;
+    }
+  }
+
   let last = null;
   async function load() {
     if (!token) return showLock();
@@ -401,6 +785,7 @@
       last = await fetchData();
       $('lock').hidden = true; $('app').hidden = false;
       render(last);
+      loadInsights();
     } catch (e) {
       if (e.auth) { store.del(KEY); token = null; showLock('That token didn’t work.'); }
       else $('updated').textContent = `Couldn’t load (${e.message}). Retrying…`;
@@ -422,7 +807,7 @@
   });
   $('refresh').addEventListener('click', load);
   $('logout').addEventListener('click', () => { store.del(KEY); token = null; showLock(); });
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => last && chart(last.daily || []), 150); });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (last) chart(last.daily || []); if (lastIns) renderInsights(lastIns); }, 150); });
   setInterval(() => { if (token && !document.hidden) load(); }, 60_000);
   load();
 })();
