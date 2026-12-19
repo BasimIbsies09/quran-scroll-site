@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin/
+Disallow: /sign/
 Disallow: /data/
 
 Sitemap: https://quranscrollapp.com/sitemap.xml
