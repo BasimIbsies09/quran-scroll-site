@@ -15,7 +15,7 @@
     --bg: #FAF7F0; --surface: #FFFFFF; --surface2: #F3EEE2; --border: #E6DFCF;
     --ink: #10231C; --ink2: #3C4F47; --ink3: #6F7F78; --grid: #EDE7DA;
     --accent: #0F4C3A; --accentInk: #FFFFFF; --gold: #9A7A2E;
-    --s1: #0E7A55; --s2: #B8862B; --heat: 14, 122, 85;
+    --s1: #0E7A55; --s2: #B8862B; --s3: #5B6FC4; --heat: 14, 122, 85;
     --good: #1F7A55; --warn: #B04732;
     --display: "Cormorant Garamond", Georgia, serif;
     --body: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -25,7 +25,7 @@
       --bg: #0B1F19; --surface: #123129; --surface2: #173B31; --border: #1F4A3E;
       --ink: #F3EEE2; --ink2: #C9D3CC; --ink3: #8CA096; --grid: #1C443A;
       --accent: #C8A557; --accentInk: #07231B; --gold: #E3CC8E;
-      --s1: #33A878; --s2: #BA8A2C; --heat: 51, 168, 120;
+      --s1: #33A878; --s2: #BA8A2C; --s3: #7F8FE6; --heat: 51, 168, 120;
       --good: #7FC8A9; --warn: #E07A66;
     }
   }
@@ -81,7 +81,7 @@
   .rank .cnt { color: var(--ink2); font-weight: 600; }
   .rank .cnt small { color: var(--ink3); font-weight: 500; margin-left: 6px; }
   .rank .track { grid-column: 1 / -1; height: 6px; border-radius: 4px; background: var(--surface2); overflow: hidden; }
-  .rank .fill { height: 100%; border-radius: 4px; background: var(--s1); }
+  .rank .fill { display: block; height: 100%; border-radius: 4px; background: var(--s1); }
   .empty { color: var(--ink3); font-size: 14px; padding: 14px 0 2px; }
 
   .tablewrap { overflow-x: auto; margin: 12px -18px -18px; }
@@ -139,6 +139,28 @@
   .row3 th, .row3 td { padding-left: 8px; padding-right: 8px; }
   .row3 th:first-child, .row3 td:first-child { padding-left: 18px; }
   @media (max-width: 860px) { .prefs { grid-template-columns: minmax(0, 1fr); } .hm { font-size: 9px; } .hm div { height: 16px; } }
+
+  .steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(66px, 1fr); gap: 6px; overflow-x: auto; margin-top: 16px; padding-bottom: 4px; }
+  .steps .st { text-align: center; font-size: 12.5px; color: var(--ink2); min-width: 0; }
+  .steps .p { font-weight: 700; font-size: 15px; color: var(--ink); }
+  .steps .col { height: 170px; display: flex; flex-direction: column; justify-content: flex-end; margin: 4px 0 8px; border-bottom: 1px solid var(--border); }
+  .steps .lost { background: var(--warn); opacity: .65; border-radius: 4px 4px 0 0; margin-bottom: 2px; }
+  .steps .kept { background: var(--s1); border-radius: 4px 4px 0 0; }
+  .steps .nm { line-height: 1.25; min-height: 2.5em; }
+  .steps .big { color: var(--warn); font-weight: 700; }
+  #k-table td { vertical-align: top; }
+  #k-table td.why { white-space: normal; min-width: 230px; color: var(--ink2); }
+  #k-table td.why small { display: block; color: var(--ink3); font-size: 12.5px; }
+  #k-table .v { font-weight: 700; font-size: 16px; }
+  #k-table .g td { font-weight: 600; background: var(--surface2); padding: 6px 18px; font-size: 13px; }
+  @media (max-width: 600px) {
+    #k-table th, #k-table td { padding-left: 5px; padding-right: 5px; }
+    #k-table th:first-child, #k-table td:first-child { padding-left: 14px; }
+    #k-table th:last-child, #k-table td:last-child { padding-right: 12px; }
+    #k-table td.why { min-width: 0; }
+    #k-table td:last-child { white-space: normal; max-width: 92px; }
+  }
+  .ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 </style>
 </head>
 <body>
@@ -173,7 +195,7 @@
   </header>
 
   <nav class="jump" aria-label="Sections">
-    <a href="#overview">Overview</a><a href="#revenue">Revenue</a><a href="#acquisition">Acquisition</a><a href="#engagement">Engagement</a><a href="#retention">Retention drivers</a><a href="#features">Features</a><a href="#errors-sec">Errors</a>
+    <a href="#overview">Overview</a><a href="#markers">Markers</a><a href="#onboarding">Onboarding</a><a href="#revenue">Revenue</a><a href="#acquisition">Acquisition</a><a href="#engagement">Engagement</a><a href="#retention">Retention drivers</a><a href="#features">Features</a><a href="#errors-sec">Errors</a>
   </nav>
 
   <p class="note" id="note" hidden></p>
@@ -185,6 +207,41 @@
     <div class="tile"><div class="k">Pro</div><div class="v num" id="t-pro">–</div><div class="s" id="t-pro-s">&nbsp;</div></div>
   </section>
 
+  <p class="note" id="onb-note" style="margin-top:12px" hidden></p>
+  <div id="onb" hidden>
+  <h2 class="sec" id="markers">Markers to watch</h2>
+  <p class="lead">The short list, in the order people hit them. Each shows this range, the same number of days before it, and a yardstick from other apps where a fair one exists.</p>
+  <section class="card" style="padding-top:4px">
+    <div class="tablewrap" style="margin-top:0"><table id="k-table"></table></div>
+  </section>
+  <p class="meta" style="margin:10px 2px 0">Yardsticks: <a href="https://www.revenuecat.com/state-of-subscription-apps-2026/">RevenueCat, State of Subscription Apps 2026</a> (trials, payments, refunds) and <a href="https://uxcam.com/blog/mobile-app-retention-benchmarks/">UXCam 2026, health and fitness</a> (days 1, 7 and 30; one vendor's figures, so treat them as rough). <span id="k-hook"></span></p>
+
+  <h2 class="sec" id="onboarding">Onboarding</h2>
+  <p class="lead" id="o-lead"></p>
+  <section class="card">
+    <h2>How many are still there after each screen</h2>
+    <p class="sub">Share of all installs. Green is who is left, red is who was lost since the screen before. Hover for counts.</p>
+    <ul class="callouts" id="o-callouts"></ul>
+    <div class="steps" id="o-steps"></div>
+  </section>
+  <div class="row2">
+    <section class="card"><h2>What people do at the trial offer</h2><p class="sub" id="o-out-sub"></p><ul class="rank" id="o-out"></ul></section>
+    <section class="card"><h2>Do they come back?</h2><p class="sub">By how the first day ended. Same people as the chart above.</p><div class="tablewrap"><table id="o-back"></table></div></section>
+  </div>
+  <section class="card">
+    <h2>Onboarding by install day</h2>
+    <p class="sub">Share of each day's installs. Watch for a step change after a release or a new ad.</p>
+    <div class="legend"><span><i style="background:var(--s1)"></i>Reached the trial offer</span><span><i style="background:var(--s2)"></i>Finished onboarding</span><span><i style="background:var(--s3)"></i>Started a trial</span></div>
+    <div class="chart" id="o-chart"><div class="tip" id="o-tip"></div></div>
+  </section>
+  <section class="card">
+    <h2>Onboarding by group</h2>
+    <p class="sub">Share of installs in each group</p>
+    <div class="tablewrap"><table id="o-seg"></table></div>
+  </section>
+  </div>
+
+  <h2 class="sec">Activity and retention</h2>
   <section class="card">
     <h2>Daily active users</h2>
     <p class="sub">Installs that opened the app each day, split by first day vs. coming back</p>
@@ -204,10 +261,7 @@
     <div class="tablewrap"><table id="cohorts"></table></div>
   </section>
 
-  <div class="row2">
-    <section class="card"><h2>Onboarding funnel</h2><p class="sub">Installs that reached each screen, and finished</p><ul class="rank" id="funnel"></ul></section>
-    <section class="card"><h2>Paywall and purchases</h2><p class="sub">Paywall shows, results and purchase outcomes</p><div class="tablewrap"><table id="paywall"></table></div></section>
-  </div>
+  <section class="card"><h2>Paywall and purchases</h2><p class="sub">Paywall shows, results and purchase outcomes</p><div class="tablewrap"><table id="paywall"></table></div></section>
 
   <section class="card">
     <h2>Sessions</h2>
@@ -492,12 +546,6 @@
         return `<tr><td>${wk}${c.estimated ? ` <span class="meta" title="${fmt(c.estimated)} start days estimated">*</span>` : ''}</td><td class="r num">${fmt(c.size)}</td>${cells}</tr>`;
       }));
 
-    const steps = (d.onboarding || []).slice().sort((a, b) => a.idx - b.idx);
-    const first = steps[0]?.users || 0;
-    const funnel = steps.map((x) => ({ label: STEPS[x.step] || x.step, users: x.users }));
-    if (steps.length) funnel.push({ label: 'Finished onboarding', users: d.onboarding_done || 0 });
-    rank($('funnel'), funnel, { label: (x) => x.label, value: (x) => x.users, total: first || 1, sub: (x) => pctStr(x.users, first) });
-
     const pw = d.paywall || [];
     table($('paywall'), [{ t: 'Event' }, { t: 'Detail' }, { t: 'Installs', r: true }, { t: 'Times', r: true }],
       pw.map((x) => `<tr><td>${esc(NAMES[x.name] || x.name)}</td><td>${esc(x.key || '–')}</td><td class="r num">${fmt(x.users)}</td><td class="r num">${fmt(x.count)}</td></tr>`),
@@ -767,6 +815,145 @@
     return res.json();
   }
 
+  // Markers and onboarding. "bench" is the yardstick in percent; "low" means lower is better.
+  const MARKERS = [
+    ['Onboarding', [
+      ['reach_trial', 'Reach the trial offer', 'Are the screens before the offer losing people?'],
+      ['leave_trial', 'Leave at the trial offer', 'Of people who reach the offer, how many close the app without a trial or the free way in.', { low: 1 }],
+      ['finish', 'Finish onboarding on day one', 'Only these people get into the app itself.'],
+      ['install_trial', 'Install to trial, day one', 'The number ad spend depends on.', { bench: 5.6, from: 'median app, first 30 days' }],
+    ]],
+    ['Habit', [
+      ['day0_goal', 'Hit the daily goal on day one', 'The best early sign so far that someone will return.'],
+      ['d1', 'Back on day 1', 'Did the first session earn a second one?', { bench: 25, from: 'health and fitness' }],
+      ['d7', 'Back on day 7', 'Is a habit forming?', { bench: 10, from: 'health and fitness' }],
+      ['d30', 'Back on day 30', 'Does it last? Slow to move, so check it monthly.', { bench: 5, from: 'health and fitness' }],
+      ['curr', 'Regulars who return the next day', 'Of people active today and at least once in the 6 days before, how many open the app tomorrow. Duolingo found this moved daily users more than anything else.'],
+    ]],
+    ['Money', [
+      ['early_cancel', 'Cancel the trial within 48 hours', 'Early sign of trial to paid, a week sooner.', { low: 1 }],
+      ['trial_paid', 'Trial to paid', 'Trials at least 9 days old, so Apple has had time to charge.', { bench: 37.4, from: 'median, 5 to 9 day trials' }],
+      ['refund', 'Paid, then refunded', 'High refunds mean people did not expect the charge.', { bench: 3.4, from: 'median, North America', low: 1 }],
+    ]],
+  ];
+  const DAY_ONE = {
+    trial: 'Started a trial', free: 'Went in for free', left_plans: 'Opened "View all plans", then left',
+    left_trial: 'Left from the offer itself', left_checkout: 'Opened the App Store sheet, then left', left_gift: 'Left at the gift offer', before: 'Left before the offer',
+  };
+  const p1 = (a, b) => (b ? `${((a / b) * 100).toFixed(1)}%` : '–');
+  const FEW = 30;
+
+  function renderOnboarding(d) {
+    const day = (x) => new Date(x + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    const mk = d.markers || {};
+    $('k-table').innerHTML = '<thead><tr><th>Marker</th><th class="r">Now</th><th class="r">Before</th><th class="r">Yardstick</th></tr></thead><tbody>' + MARKERS.map(([group, rows]) =>
+      `<tr class="g"><td colspan="4">${group}</td></tr>` + rows.map(([key, name, why, o = {}]) => {
+        const m = mk[key] || { n: 0, d: 0 };
+        const few = m.d < FEW, v = m.d ? (m.n / m.d) * 100 : null;
+        const pv = m.prev_d >= FEW ? (m.prev_n / m.prev_d) * 100 : null;
+        const better = (delta) => (o.low ? -delta : delta) > 0;
+        let prev = '<span class="muted">–</span>';
+        if (pv != null && !few) {
+          const dl = v - pv, flat = Math.abs(dl) < 0.05;
+          prev = `${pv.toFixed(1)}%<br><small class="${flat ? 'muted' : better(dl) ? 'up' : 'down'}">${flat ? 'same' : `${dl > 0 ? '▲' : '▼'} ${Math.abs(dl).toFixed(1)} pts`}</small>`;
+        }
+        let yard = '<span class="muted">your own trend</span>';
+        if (o.bench) {
+          const word = few ? '' : Math.abs(v - o.bench) < o.bench * 0.1 ? '<span>about the same</span>' : better(v - o.bench) ? '<span class="up">✓ better</span>' : '<span class="down">! worse</span>';
+          yard = `${o.bench}% ${word}<br><small class="muted">${esc(o.from)}</small>`;
+        }
+        return `<tr><td class="why"><b style="color:var(--ink)">${esc(name)}</b><small>${esc(why)}</small></td>
+          <td class="r num"><span class="v">${few ? '–' : `${v.toFixed(1)}%`}</span><br><small class="muted">${few ? `only ${fmt(m.d)} so far` : `${fmt(m.n)} of ${fmt(m.d)}`}</small></td>
+          <td class="r num">${prev}</td><td class="r num">${yard}</td></tr>`;
+      }).join('')).join('') + '</tbody>';
+    $('k-hook').textContent = d.hook_from ? `Money after the trial starts comes from the App Store and has been recorded since ${day(d.hook_from)}. "Before" stays empty until the earlier period is fully covered (installs are exact from ${day(d.exact_from)}).` : '';
+
+    const N = d.installs || 0;
+    $('o-lead').textContent = `${fmt(N)} installs, ${day(d.from)} to ${day(d.to)}, counting only what each did on its first day. Today is left out until it is complete.`;
+    const steps = (d.steps || []).map((x) => ({ name: STEPS[x.step] || x.step, users: x.users, secs: x.secs }));
+    const all = [{ name: 'Installed', users: N }, ...steps, { name: 'Finished', users: d.finished || 0 }];
+    const lost = all.map((x, i) => (i ? Math.max(0, all[i - 1].users - x.users) : 0));
+    const worst = lost.indexOf(Math.max(...lost));
+    $('o-steps').innerHTML = N ? all.map((x, i) => {
+      const t = `${x.name}: ${fmt(x.users)} of ${fmt(N)}${i ? `, ${fmt(lost[i])} lost since the screen before` : ''}${x.secs != null ? `, ${x.secs}s on this screen (middle person)` : ''}`;
+      return `<div class="st" title="${esc(t)}"><div class="p num">${pct(x.users, N)}%</div>
+        <div class="col"><div class="lost" style="height:${(lost[i] / N) * 100}%"></div><div class="kept" style="height:${(x.users / N) * 100}%"></div></div>
+        <div class="nm">${esc(x.name)}</div><div class="num ${i && i === worst ? 'big' : 'muted'}">${i ? `−${p1(lost[i], N)}` : '&nbsp;'}</div><div class="num muted">${x.secs != null ? `${x.secs}s` : '&nbsp;'}</div></div>`;
+    }).join('') : '<p class="empty">No installs in this range</p>';
+
+    const out = Object.fromEntries((d.outcomes || []).map((x) => [x.outcome, x]));
+    const reached = N - (out.before?.users || 0);
+    const left = ['left_plans', 'left_trial', 'left_checkout', 'left_gift'].reduce((a, k) => a + (out[k]?.users || 0), 0);
+    const notes = [];
+    if (reached >= FEW) notes.push(`<b>${pct(left, reached)}% leave at the trial offer.</b> ${fmt(left)} of the ${fmt(reached)} people who reached it closed the app without a trial or the free way in.`);
+    if (out.left_plans?.users >= FEW) notes.push(`<b>${fmt(out.left_plans.users)} of them opened "View all plans" first.</b> They were interested enough to look, then left.`);
+    $('o-callouts').innerHTML = notes.map((x) => `<li>${x}</li>`).join('');
+    const o2 = Object.values(out).filter((x) => x.outcome !== 'before');
+    $('o-out-sub').textContent = `${fmt(reached)} installs that reached it on day one`;
+    rank($('o-out'), o2, { label: (x) => DAY_ONE[x.outcome] || x.outcome, value: (x) => x.users, total: reached || 1, sub: (x) => pctStr(x.users, reached) });
+    const sum = (ks) => ks.reduce((a, k) => { const x = out[k]; if (x) ['users', 'e1', 'd1', 'e7', 'd7'].forEach((f) => { a[f] += x[f]; }); return a; }, { users: 0, e1: 0, d1: 0, e7: 0, d7: 0 });
+    const back = (n, e) => (e >= FEW ? `<span title="${fmt(n)} of ${fmt(e)}">${p1(n, e)}</span>` : '<span class="muted">too few</span>');
+    table($('o-back'), [{ t: 'First day' }, { t: 'Installs', r: true }, { t: 'Day 1', r: true }, { t: 'Day 7', r: true }],
+      [['Started a trial', ['trial']], ['Went in for free', ['free']], ['Left at the offer', ['left_plans', 'left_trial', 'left_checkout', 'left_gift']], ['Left before the offer', ['before']]]
+        .map(([l, ks]) => { const x = sum(ks); return `<tr><td>${l}</td><td class="r num">${fmt(x.users)}</td><td class="r num">${back(x.d1, x.e1)}</td><td class="r num">${back(x.d7, x.e7)}</td></tr>`; }));
+
+    onboardingLines(d.daily || []);
+    let g0 = '';
+    table($('o-seg'), [{ t: '' }, { t: 'Group' }, { t: 'Installs', r: true }, { t: 'Reached offer', r: true }, { t: 'Finished', r: true }, { t: 'Trial', r: true }, { t: 'Day 1', r: true }],
+      (d.segments || []).filter((x) => x.installs >= FEW).map((x) => {
+        const g = x.group === g0 ? '' : x.group; g0 = x.group;
+        return `<tr><td><b>${esc(g)}</b></td><td>${esc(x.group === 'Source' ? SOURCES[x.label] || x.label : x.label)}</td><td class="r num">${fmt(x.installs)}</td>
+          <td class="r num">${pctStr(x.reached, x.installs)}</td><td class="r num">${pctStr(x.finished, x.installs)}</td><td class="r num">${pctStr(x.trials, x.installs)}</td><td class="r num">${back(x.d1, x.e1)}</td></tr>`;
+      }), 'Not enough installs yet');
+  }
+
+  function onboardingLines(data) {
+    const el = $('o-chart'), tip = $('o-tip');
+    el.querySelector('svg')?.remove(); tip.style.opacity = 0;
+    if (!data.length) return;
+    const W = el.clientWidth || 600, H = el.clientHeight || 210, L = 38, R = 8, B = 22, T = 8;
+    const x = (i) => (data.length === 1 ? (L + W - R) / 2 : L + (i * (W - L - R)) / (data.length - 1));
+    const y = (v) => T + (H - T - B) * (1 - v);
+    const S = [['reached', '--s1', 'reached the offer'], ['finished', '--s2', 'finished'], ['trials', '--s3', 'started a trial']];
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Onboarding shares by install day">`;
+    [0, 0.25, 0.5, 0.75, 1].forEach((v) => { s += `<line class="gl" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text class="al" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v * 100}%</text>`; });
+    const every = Math.ceil(data.length / (W < 520 ? 4 : 8));
+    data.forEach((d, i) => { if (i % every === 0) s += `<text class="al" x="${x(i)}" y="${H - 6}" text-anchor="${i ? 'middle' : 'start'}">${new Date(d.day + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</text>`; });
+    S.forEach(([k, c]) => { s += `<polyline class="ln" stroke="var(${c})" points="${data.map((d, i) => `${x(i)},${y(d[k] / d.installs)}`).join(' ')}"/>`; });
+    s += `<g class="cur" style="display:none"><line class="al" stroke="var(--ink3)" y1="${T}" y2="${H - B}"/>${S.map(([, c]) => `<circle r="4" fill="var(${c})" stroke="var(--surface)" stroke-width="2"/>`).join('')}</g></svg>`;
+    el.insertAdjacentHTML('afterbegin', s);
+    const svg = el.querySelector('svg'), cur = svg.querySelector('.cur');
+    svg.addEventListener('pointermove', (e) => {
+      const px = e.clientX - svg.getBoundingClientRect().left;
+      const i = Math.max(0, Math.min(data.length - 1, Math.round(((px - L) / (W - L - R)) * (data.length - 1))));
+      const d = data[i];
+      cur.style.display = '';
+      cur.querySelector('line').setAttribute('x1', x(i)); cur.querySelector('line').setAttribute('x2', x(i));
+      cur.querySelectorAll('circle').forEach((c, j) => { c.setAttribute('cx', x(i)); c.setAttribute('cy', y(d[S[j][0]] / d.installs)); });
+      tip.innerHTML = `<b>${new Date(d.day + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</b> · ${fmt(d.installs)} installs<br>${S.map(([k, , l]) => `${pct(d[k], d.installs)}% ${l}`).join('<br>')}`;
+      tip.style.left = `${Math.min(Math.max(x(i), 90), W - 90)}px`; tip.style.top = `${H / 2 + 30}px`; tip.style.opacity = 1;
+    });
+    svg.addEventListener('pointerleave', () => { cur.style.display = 'none'; tip.style.opacity = 0; });
+  }
+
+  let lastOnb = null;
+  async function loadOnboarding() {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/app_onboarding`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+        body: JSON.stringify({ p_token: token, p_days: days }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      lastOnb = await res.json();
+      $('onb').hidden = false; $('onb-note').hidden = true;
+      renderOnboarding(lastOnb);
+    } catch (e) {
+      $('onb-note').hidden = false;
+      $('onb-note').textContent = `Couldn’t load the markers and onboarding (${e.message}). The rest of the page is unaffected.`;
+    }
+  }
+
   let lastIns = null;
   async function loadInsights() {
     try {
@@ -785,6 +972,7 @@
       last = await fetchData();
       $('lock').hidden = true; $('app').hidden = false;
       render(last);
+      loadOnboarding();
       loadInsights();
     } catch (e) {
       if (e.auth) { store.del(KEY); token = null; showLock('That token didn’t work.'); }
@@ -807,7 +995,7 @@
   });
   $('refresh').addEventListener('click', load);
   $('logout').addEventListener('click', () => { store.del(KEY); token = null; showLock(); });
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (last) chart(last.daily || []); if (lastIns) renderInsights(lastIns); }, 150); });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (last) chart(last.daily || []); if (lastOnb) renderOnboarding(lastOnb); if (lastIns) renderInsights(lastIns); }, 150); });
   setInterval(() => { if (token && !document.hidden) load(); }, 60_000);
   load();
 })();
