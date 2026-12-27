@@ -135,7 +135,7 @@
       <label>Name<input name="name" required placeholder="Ayah Daily"></label>
       <label>Handle<input name="handle" placeholder="@ayahdaily"></label>
       <label>Platform<select name="platform"><option>instagram</option><option>tiktok</option><option>youtube</option><option>other</option></select></label>
-      <label>Rate %<input name="rate" type="number" min="0" max="100" step="1" value="30" required></label>
+      <label>Rate %<input name="rate" type="number" min="0" max="100" step="1" value="10" required></label>
       <label>Months<input name="months" type="number" min="1" max="120" value="12" required></label>
       <label class="wide">Payout details<input name="payout_note" placeholder="PayPal / Wise email, bank, etc."></label>
       <label><span>Active</span><select name="active"><option value="true">Yes</option><option value="false">Paused</option></select></label>
@@ -155,7 +155,7 @@
   <div class="note">
     <b>How a sale gets credited</b>
     <ol>
-      <li>Someone types the code in onboarding (“How did you find Quran Scroll?”) or Menu → Creator code, or taps the creator’s link with the app installed. First code on a phone wins.</li>
+      <li>Someone types the code in Menu → Creator code, or taps the creator’s link with the app installed. First code on a phone wins.</li>
       <li>The app tags them in Superwall (<code>creator_code</code>). Every App Store purchase, renewal and refund comes back through the Superwall webhook with that tag.</li>
       <li>Pay monthly: switch to <i>Last month</i>, pay each creator what they’re owed (Apple pays you about 30–45 days after the month), then press <i>Record payout</i>.</li>
     </ol>
