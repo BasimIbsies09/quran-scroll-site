@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Creator Program Admin</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/creators/portal/portal.css">
+<style>.seg{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.seg button{flex:none}.seg [aria-pressed=true]{border-color:var(--gold);color:var(--gold)}.fields{display:grid;gap:14px}@media(min-width:700px){.fields{grid-template-columns:1fr 1fr}}</style>
+</head>
+<body>
+<main class="wrap wide" id="app"><p>Loading…</p></main>
+<script>
+(() => {
+  const API = location.hostname === 'localhost' ? location.origin : 'https://tegznesegnhlqjtiwdjn.supabase.co';
+  const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRlZ3puZXNlZ25obHFqdGl3ZGpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMzNzQ0MjgsImV4cCI6MjEwODk1MDQyOH0.qWrpiGBBnfuHV3Eirr9G8RyZvKoXATshtyw-zesMVv4';
+  const KEY = 'qs-admin-token', root = document.getElementById('app');
+  let token = null, D = null, tab = 'todo'; try { token = localStorage.getItem(KEY); } catch {}
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const usd = (n) => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const num = (n) => Number(n || 0).toLocaleString('en-US');
+  const date = (d) => d ? new Date(String(d).length === 10 ? d + 'T12:00:00' : d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+  const PLAT = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube' };
+  const URLS = { tiktok: 'https://www.tiktok.com/@', instagram: 'https://www.instagram.com/', youtube: 'https://www.youtube.com/@' };
+  const accounts = (a) => (a || []).map((x) => { const h = String(x.handle).replace(/^@/, ''); const ok = /^[\w.-]+$/.test(h) && URLS[x.platform];
+    return `${ok ? `<a href="${URLS[x.platform]}${esc(h)}" target="_blank" rel="noopener">@${esc(h)}</a>` : esc(x.handle)} <span class="mut">${PLAT[x.platform] || ''}${x.followers ? ', ' + esc(x.followers) + ' followers' : ''}</span>`; }).join('<br>');
+  const toast = (t) => { document.querySelector('.toast')?.remove(); const d = document.createElement('div'); d.className = 'toast'; d.style.bottom = '24px'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 3000); };
+
+  async function call(path, body) {
+    let res; try { res = await fetch(API + path, { method: 'POST', headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
+    catch { throw new Error('No connection.'); }
+    const j = await res.json().catch(() => null);
+    if (!res.ok) throw Object.assign(new Error((j && j.message) || 'Something went wrong.'), { auth: /unauthorized/.test((j && j.message) || '') });
+    return j;
+  }
+  const rpc = (fn, b = {}) => call('/rest/v1/rpc/' + fn, { p_token: token, ...b });
+  const fn = (action, b) => call('/functions/v1/creator-portal', { action, token, ...b });
+
+  function lock(msg) {
+    root.innerHTML = `<div class="head"><h1>Creator program</h1><p>Enter your admin token. It stays on this device.</p></div><form class="card" id="l" style="max-width:480px"><label>Admin token<input name="t" type="password" autocomplete="current-password" required></label><p class="err" role="alert">${esc(msg || '')}</p><button class="btn">Open</button></form>`;
+    root.querySelector('#l').onsubmit = (e) => { e.preventDefault(); token = e.target.t.value.trim(); load(); };
+  }
+  async function load() {
+    try { D = await rpc('cp_admin_data'); try { localStorage.setItem(KEY, token); } catch {} render(); }
+    catch (e) { if (e.auth) return lock(token ? 'That token didn’t work here.' : ''); root.innerHTML = `<div class="card"><p class="err">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Try again</button></div>`; }
+  }
+
+  const app = (m) => `<article class="card" data-m="${m.id}"><span class="pill do">Application</span><h2>${esc(m.name)}</h2><p>${accounts(m.accounts)}</p>
+    <div class="list sm"><p><b>Viewers:</b> ${esc(m.viewers)}</p><p><b>Lives in:</b> ${esc(m.residence)}</p><p><b>Posts:</b> ${esc(m.about)}</p><p class="brk"><b>Email:</b> ${esc(m.email)}</p></div>
+    <p class="note">Emails aren’t verified. Before you approve, message them on the account above to check it’s really theirs.</p>
+    <label>Their code<input name="code" value="${esc(m.code_wanted)}" maxlength="24" autocapitalize="none"></label>
+    <label>Note to them<input name="note" maxlength="300" placeholder="Shown if you decline"></label><p class="err" role="alert"></p>
+    <div class="btns"><button class="btn mini" data-do="approve" data-sure="Approve: up to ${usd(D.terms.monthlyCap)} a month">Approve</button><button class="btn alt mini bad" data-do="decline" data-sure="Tap again to decline">Decline</button></div></article>`;
+  const post = (p) => {
+    const k = p.status, count = k === 'views_in' || (k === 'counting' && p.count_on <= D.today);
+    const label = k === 'idea' ? 'Their own idea' : k === 'review' ? 'New video' : count ? 'Count views' : '';
+    return `<article class="card" data-p="${p.id}"><span class="pill do">${label}</span><h2>${esc(p.title)}</h2><p>${esc(p.name)}<br>${accounts(p.accounts)}</p>
+    ${p.pitch ? `<p>${esc(p.pitch)}</p>` : ''}${p.url ? `<p class="sm">Posted ${date(p.posted_on)}. <a class="brk" href="${esc(p.url)}" target="_blank" rel="noopener">Open the video</a></p>` : ''}
+    ${k === 'review' ? '<p class="note">Check: it’s on their own account, it says “ad” in the video and has the paid label, ayahs are whole with a reference, and there are no images of prophets or claims on Allah’s behalf.</p>' : ''}
+    ${k === 'views_in' ? `<p><b>They sent ${num(p.claimed_views)} views.</b> <button class="link" data-proof="${p.id}">See their proof</button></p>` : count ? '<p>They haven’t sent their views yet. You can read them off the video yourself.</p>' : ''}
+    ${count ? `<label>Views to count<input name="views" inputmode="numeric" value="${p.claimed_views ?? ''}"></label>` : ''}
+    <label>Note to them<input name="note" maxlength="500" placeholder="Needed if you ask for changes or say no"></label><p class="err" role="alert"></p>
+    <div class="btns">${count ? '<button class="btn mini" data-do="count" data-sure="Tap again: this sets their pay">Count views</button>' : `<button class="btn mini" data-do="ok">${k === 'idea' ? 'Yes, make it' : 'Looks good'}</button>`}
+    ${k !== 'idea' ? '<button class="btn alt mini" data-do="changes">Ask for changes</button>' : ''}<button class="btn alt mini bad" data-do="decline" data-sure="Tap again: they won’t be paid for it">Say no</button></div></article>`;
+  };
+  const METHOD = { paypal: 'PayPal', wise: 'Wise', zelle: 'Zelle', venmo: 'Venmo' };
+  const due = (m) => Number(m.balance.ready) >= Number((m.terms || D.terms).minPayout);
+  const recent = (m) => m.payout_changed_at && Date.now() - new Date(m.payout_changed_at) < 14 * 864e5;
+  const payCard = (m) => `<article class="card" data-m="${m.id}"><div class="row"><h2>${esc(m.name)}</h2><b class="num" style="font-size:24px">${usd(m.balance.ready)}</b></div>
+    <p class="sm">Views and bonuses ${usd(m.balance.content_ready)}, code ${usd(m.balance.code_ready)}</p>
+    ${m.payout_method ? `<div class="row"><p class="brk"><b>${METHOD[m.payout_method]}:</b> ${esc(m.payout_handle)}</p><button class="btn alt mini" data-copy="${esc(m.payout_handle)}">Copy</button></div>${recent(m) ? `<p class="note">These details were added or changed on ${date(m.payout_changed_at)}. Confirm them with the creator before you send money.</p>` : ''}
+    <label>Payment reference<input name="ref" maxlength="200" placeholder="Transaction number"></label><p class="err" role="alert"></p><button class="btn mini" data-pay="${m.balance.ready}" data-sure="I’ve sent ${usd(m.balance.ready)}">Record as paid</button>` : '<p class="note">They haven’t added how to pay them.</p>'}</article>`;
+  const member = (m) => `<article class="card" data-m="${m.id}"><div class="row"><h2>${esc(m.name)}</h2><span class="pill ${m.status === 'approved' ? 'good' : m.status === 'submitted' ? 'do' : 'bad'}">${{ approved: 'Active', submitted: 'Applied', declined: 'Declined', paused: 'Paused' }[m.status]}</span></div><p>${accounts(m.accounts)}</p>
+    ${m.code ? `<p class="sm">Code <b>${esc(m.code)}</b>. Ready ${usd(m.balance.ready)}, pending ${usd(m.balance.pending)}, paid ${usd(m.balance.paid)}. This month ${usd(m.balance.month_used)} of ${usd(m.balance.month_cap)}.</p>` : ''}<p class="sm mut brk">${esc(m.email)}</p><p class="err" role="alert"></p>
+    <div class="btns">${m.code ? `<button class="btn alt mini" data-copy="${esc(welcome(m))}">Copy welcome message</button>` : ''}<button class="btn alt mini" data-reset="${m.id}">Make password link</button>${m.status === 'approved' ? '<button class="btn alt mini bad" data-do="pause" data-sure="Tap again to pause">Pause</button>' : m.status === 'paused' ? '<button class="btn alt mini" data-do="resume">Resume</button>' : ''}</div></article>`;
+  const welcome = (m) => `Salaam ${m.name.split(' ')[0]}! You’re in the Quran Scroll creator program. Your code is ${m.code} and your link is quranscrollapp.com/c/${m.code}. Log in to pick your first video idea: https://quranscrollapp.com/creators/portal/`;
+
+  function render() {
+    const apps = D.members.filter((m) => m.status === 'submitted'), live = D.members.filter((m) => m.status === 'approved');
+    const todo = D.posts.filter((p) => ['idea', 'review', 'views_in'].includes(p.status) || (p.status === 'counting' && p.count_on <= D.today));
+    const pays = D.members.filter(due), n = apps.length + todo.length, counts = { todo: n, pay: pays.length, people: D.members.length };
+    const T = [['todo', 'To do'], ['pay', 'Pay'], ['people', 'Creators'], ['videos', 'Videos'], ['library', 'Ideas']];
+    let h = '';
+    if (tab === 'todo') h = n ? `<div class="grid2">${apps.map(app).join('')}${todo.map(post).join('')}</div>` : '<div class="card"><p>Nothing needs you right now.</p></div>';
+    if (tab === 'pay') h = `<p>Send the money yourself first, then record it here. This page never moves money.</p>${pays.length ? `<div class="grid2">${pays.map(payCard).join('')}</div>` : '<div class="card"><p>Nobody is due a payment.</p></div>'}
+      <section class="card"><h2>Payments recorded</h2>${D.payouts.length ? `<div class="list">${D.payouts.map((p) => `<div class="row"><div><b>${esc(p.name)}</b><p class="sm mut">${date(p.paid_at)}, ${METHOD[p.method]}${p.reference ? ', ' + esc(p.reference) : ''}, by ${esc(p.paid_by)}</p></div><b class="num">${usd(p.amount)}</b></div>`).join('')}</div>` : '<p>None yet.</p>'}</section>`;
+    if (tab === 'people') h = `${D.drafts ? `<p class="mut">${D.drafts} more started an application and haven’t sent it.</p>` : ''}${D.members.length ? `<div class="grid2">${D.members.map(member).join('')}</div>` : '<div class="card"><p>No applications yet.</p></div>'}`;
+    if (tab === 'videos') h = `<section class="card"><div class="list">${D.posts.map((p) => `<div class="row"><div><b>${esc(p.title)}</b><p class="sm mut">${esc(p.name)}${p.posted_on ? ', posted ' + date(p.posted_on) : ''}. ${{ idea: 'Idea', agreed: 'Agreed', review: 'To check', changes: 'Fix asked', counting: 'Counts ' + date(p.count_on), views_in: 'Confirm views', counted: num(p.counted_views) + ' views', declined: 'Not paid' }[p.status]}${p.url ? ` <a href="${esc(p.url)}" target="_blank" rel="noopener">Open</a>` : ''}</p></div><b class="num">${p.status === 'counted' ? usd(p.earned) : ''}</b></div>`).join('') || '<p>No videos yet.</p>'}</div></section>`;
+    if (tab === 'library') h = `<form class="card" id="lib"><h2>Add an idea or an example</h2><div class="fields"><label>Type<select name="kind"><option value="idea">Idea</option><option value="example">Example video</option></select></label><label>Title<input name="title" required maxlength="100"></label><label>First line (hook)<input name="hook" maxlength="200"></label><label>Link (examples only)<input name="url" type="url" maxlength="300" placeholder="https://"></label><label>Made by (examples only)<input name="source" maxlength="100"></label><label>Views (examples only)<input name="views" inputmode="numeric"></label></div><label>How to make it<textarea name="body" required maxlength="800"></textarea></label><p class="err" role="alert"></p><button class="btn" type="submit">Add</button></form>
+      <section class="card"><div class="list">${D.library.map((l) => `<div class="row"><div><b>${esc(l.title)}</b><p class="sm mut">${l.kind === 'idea' ? 'Idea' : 'Example' + (l.views ? ', ' + num(l.views) + ' views' : '')}${l.active ? '' : ', hidden'}</p></div><button class="btn alt mini" data-lib="${l.id}" data-on="${l.active ? '' : 1}">${l.active ? 'Hide' : 'Show'}</button></div>`).join('')}</div></section>`;
+    root.innerHTML = `<header class="top"><img src="/icon.png" alt="" width="38" height="38"><b>Creator program<small>Signed in as ${esc(D.who)}</small></b><div class="end"><a class="btn alt mini" href="/admin/creators/">Code sales</a></div></header>
+      <div class="pair" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div class="card"><b>${n}</b><span class="sm mut">Waiting on you</span></div><div class="card"><b>${live.length}</b><span class="sm mut">Active creators</span></div><div class="card"><b>${usd(D.members.reduce((a, m) => a + Math.max(0, m.balance.ready), 0))}</b><span class="sm mut">Ready to pay</span></div><div class="card"><b>${usd(live.length * D.terms.monthlyCap)}</b><span class="sm mut">Most views can cost a month</span></div></div>
+      <div class="seg" role="group" aria-label="Section">${T.map(([k, l]) => `<button class="btn alt mini" data-tab="${k}" aria-pressed="${k === tab}">${l}${counts[k] ? ' ' + counts[k] : ''}</button>`).join('')}</div>${h}`;
+    const lib = root.querySelector('#lib'); if (lib) lib.onsubmit = async (e) => { e.preventDefault(); const v = Object.fromEntries(new FormData(lib)); v.views = v.views.replace(/[,\s]/g, ''); try { D = await rpc('cp_admin_library', { p: v }); render(); toast('Added'); } catch (x) { lib.querySelector('.err').textContent = x.message; } };
+  }
+
+  root.addEventListener('click', async (e) => {
+    const b = e.target.closest('button'); if (!b || b.type === 'submit' && b.closest('form')) return;
+    const s = b.dataset, card = b.closest('.card'), val = (n) => card.querySelector(`[name=${n}]`)?.value ?? null;
+    if (s.tab) { tab = s.tab; return render(); }
+    if (s.copy) { await navigator.clipboard.writeText(s.copy).then(() => toast('Copied'), () => toast('Couldn’t copy')); return; }
+    if (s.sure && !s.asked) { s.asked = 1; b.textContent = s.sure; return; }
+    b.disabled = true; const er = card?.querySelector('.err'); if (er) er.textContent = '';
+    try {
+      if (s.proof) { const w = open('', '_blank'); try { const r = await fn('proof_url', { post: Number(s.proof) }); if (w) { w.opener = null; w.location = r.url; } else location.href = r.url; } catch (x) { w?.close(); throw x; } b.disabled = false; return; }
+      if (s.reset) { const r = await fn('reset_link', { member: s.reset }); b.insertAdjacentHTML('afterend', `<label style="flex-basis:100%">One-time password link<input readonly value="${esc(r.url)}"><small>Send it only to the account they applied with.</small></label><button class="btn alt mini" data-copy="${esc(r.url)}">Copy link</button>`); b.remove(); return; }
+      if (s.lib) D = await rpc('cp_admin_library', { p: { id: Number(s.lib), active: !!s.on } });
+      else if ('pay' in s) D = await rpc('cp_admin_pay', { p_member: card.dataset.m, p_amount: Number(s.pay), p_reference: val('ref') });
+      else if (card.dataset.m) D = await rpc('cp_admin_member', { p_member: card.dataset.m, p_action: s.do, p_code: val('code'), p_note: val('note'), p_seen: D.members.find((m) => m.id === card.dataset.m).agreed_at });
+      else { const v = val('views'), views = v === null || v.trim() === '' ? null : Number(v.replace(/[,\s]/g, '')); if (views !== null && !Number.isInteger(views)) throw new Error('Enter the views as a number.'); D = await rpc('cp_admin_post', { p_post: Number(card.dataset.p), p_action: s.do, p_views: views, p_note: val('note') }); }
+      if (s.do === 'approve') { tab = 'people'; toast('Approved. Copy the welcome message and send it.'); } else toast('Saved');
+      render();
+    } catch (x) { if (x.auth) return lock('That token didn’t work here.'); if (er) er.textContent = x.message; else toast(x.message); b.disabled = false; }
+  });
+  token ? load() : lock();
+})();
+</script>
+</body>
+</html>
