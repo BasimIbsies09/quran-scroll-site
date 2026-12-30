@@ -277,6 +277,7 @@
   const at = (h) => h ? '@' + String(h).replace(/^@/, '') : '';
   const initials = (name) => String(name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
   const I = {
+    trash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
     alert: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>',
     money: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 2 2.6 4.5 3 4.5 1.3 4.5 3-2 3-4.5 3-4.5-1.3-4.5-3"/></svg>',
     phone: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 18v.5M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg>',
@@ -293,6 +294,9 @@
   let phase = 'dms';
   let query = '';
   let openId = null;
+  let showTrash = false;
+  // Trash is a flag (trashed_at), not a stage: the stage is kept, so Restore puts them back where they were.
+  const splitTrash = (st) => { st.trash = st.creators.filter((c) => c.trashed_at); st.creators = st.creators.filter((c) => !c.trashed_at); };
 
   function toast(msg, bad) {
     const el = document.createElement('div'); el.className = 'toast' + (bad ? ' bad' : ''); el.textContent = msg;
@@ -362,6 +366,7 @@
   async function load(keepOpen) {
     if (!token) return showLock();
     try { S = await api('load'); } catch { return; }
+    splitTrash(S);
     $('lock').hidden = true; $('app').hidden = false;
     const h = new Date().getHours();
     $('who').textContent = `${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'} · ${S.role === 'admin' ? 'Admin' : S.actor}`;
@@ -375,7 +380,7 @@
     if (!isAdmin()) return [];
     const out = [];
     const t = today();
-    for (const u of S.unsure || []) out.push({ tone: '', ic: I.chat, title: `Is @${u.handle} a creator?`, sub: `“${u.text}” · ${u.why}`, act: `<span class="row" style="gap:6px"><button class="btn sm gold" data-sort="${u.id}" data-yes="1">Yes</button><button class="btn sm" data-sort="${u.id}">No</button></span>` });
+    for (const u of S.unsure || []) out.push({ tone: '', ic: I.chat, title: `Is @${u.handle} a creator?`, sub: `“${u.text}” · ${u.why}`, act: `<span class="row" style="gap:6px"><button class="btn sm gold" data-sort="${u.id}" data-yes="1">Yes</button><button class="btn sm" data-sort="${u.id}">Not a creator</button></span>` });
     for (const x of S.calls || []) {
       if (x.status === 'new') out.push({ tone: 'gold', ic: I.chat, title: `New call to sort: “${x.title || 'Untitled'}”`, sub: 'Pick which creator it was with', act: `<button class="btn sm" data-call-assign-open="${x.id}">Choose creator</button>` });
       else if (x.status === 'matched' && x.extracted) { const c = S.creators.find((y) => y.id === x.creator_id); if (c) out.push({ tone: 'gold', ic: I.chat, title: `Deal terms ready for ${c.name}`, sub: x.extracted.summary || 'From the call', act: `<button class="btn sm gold" data-call-deal="${x.id}">Review</button>` }); }
@@ -450,18 +455,29 @@
     const inPhase = (c, k) => k === 'handed' ? ['trial', 'monthly'].includes(phaseOf(c.stage)) : phaseOf(c.stage) === k;
     if (!phases.some((p) => p.key === phase)) phase = phases[0].key;
     const list = all.filter((c) => match(c) && (q ? true : inPhase(c, phase)));
+    const trash = S.trash || [];
+    if (phase !== 'dms' || q) showTrash = false;
+    if (showTrash) {
+      v.innerHTML = `<div class="row" style="margin-bottom:12px"><button class="btn sm ghost" type="button" id="trashBack">‹ Back to DMs</button><h2 class="grow">Trash</h2></div>
+        <p class="sub" style="margin:0 0 4px">People you marked as not a creator. This only hides them here: their Instagram chat isn’t touched, and new messages from them won’t bring them back. Restore puts them back where they were.</p>
+        <div class="list">${trash.length ? trash.map((c) => `<div class="item glass" style="border-radius:20px"><div class="ava">${esc(initials(c.name))}</div><div class="grow"><div class="row" style="gap:8px"><span class="ttl">${esc(c.name)}</span><span class="meta">${esc(at(handleOf(c)))}</span></div>${c.messages?.length ? `<div class="meta last">“${esc(c.messages.at(-1).text)}”</div>` : ''}<div class="meta">Trashed ${when(c.trashed_at)}</div></div><button class="btn sm" type="button" data-restore="${c.id}">Restore</button></div>`).join('') : '<div class="glass empty"><div class="big">Trash is empty</div>DMs you mark as not a creator go here.</div>'}</div>`;
+      $('trashBack').addEventListener('click', () => { showTrash = false; renderCreators(v); wire(v); });
+      return;
+    }
     v.innerHTML = `
       <div class="row wrap-ok" style="margin-bottom:12px"><input class="search" id="q" type="search" placeholder="Search by name or @handle" value="${esc(query)}"><button class="btn gold" id="addCreator" type="button">+ Add creator</button></div>
       ${q ? '' : `<div class="phases">${phases.map((p) => `<button class="phase" data-phase="${p.key}" aria-pressed="${p.key === phase}"><b class="num">${all.filter((c) => inPhase(c, p.key)).length}</b><span>${p.label}</span></button>`).join('')}</div>`}
+      ${!q && phase === 'dms' ? `<div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn sm ghost" type="button" id="openTrash">${I.trash} Trash (${trash.length})</button></div>` : ''}
       <div class="list">${list.length ? list.map((c) => {
         const nx = nextFor(c); const st = admin ? stats(c.id) : null;
         return `<div class="item click glass" style="border-radius:20px" data-open="${c.id}"><div class="ava">${esc(initials(c.name))}</div>
           <div class="grow"><div class="row" style="gap:8px"><span class="ttl">${esc(c.name)}</span><span class="meta">${esc(at(handleOf(c)))}</span></div>
           <div class="meta" style="color:${nx.tone === 'warn' ? 'var(--warn)' : 'var(--ink2)'}">${esc(nx.t)}</div>${['dms', 'emails'].includes(phaseOf(c.stage)) && c.messages?.length ? `<div class="meta last">“${esc(c.messages.at(-1).text)}”</div>` : ''}</div>
-          <div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">${c.avg_views ? `<span class="chip">${short(c.avg_views)} avg views</span>` : c.views_auto ? '<span class="chip gold">Checking views…</span>' : ''}${st?.deal ? `<span class="chip">${usd(dealValue(st.deal))}</span>` : ''}<span class="chip ${['trial', 'monthly'].includes(phaseOf(c.stage)) ? 'good' : ''}">${STAGE[c.stage]}</span></div></div>`;
+          <div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">${c.avg_views ? `<span class="chip">${short(c.avg_views)} avg views</span>` : c.views_auto ? '<span class="chip gold">Checking views…</span>' : ''}${st?.deal ? `<span class="chip">${usd(dealValue(st.deal))}</span>` : ''}<span class="chip ${['trial', 'monthly'].includes(phaseOf(c.stage)) ? 'good' : ''}">${STAGE[c.stage]}</span>${['dmed', 'replied'].includes(c.stage) ? `<button class="btn sm ghost icon" type="button" data-trash="${c.id}" title="Not a creator? Move to Trash" aria-label="Not a creator: move ${esc(c.name)} to Trash" style="width:32px;height:32px;padding:0;flex:none">${I.trash}</button>` : ''}</div></div>`;
       }).join('') : `<div class="glass empty"><div class="big">${q ? 'No one matches that' : { dms: 'No open DMs', emails: 'No open emails', meeting: 'No meetings scheduled', trial: 'No trials running', monthly: 'No monthly creators yet', closed: 'No one ghosted', handed: 'No one handed over yet' }[phase]}</div>${q ? '' : 'Creators move here as they progress.'}</div>`}</div>`;
     const qi = $('q'); qi.addEventListener('input', () => { query = qi.value; const pos = qi.selectionStart; renderCreators(v); wire(v); $('q').focus(); $('q').setSelectionRange(pos, pos); });
     $('addCreator').addEventListener('click', () => editCreator(null));
+    $('openTrash')?.addEventListener('click', () => { showTrash = true; renderCreators(v); wire(v); });
     v.querySelectorAll('[data-phase]').forEach((b) => b.addEventListener('click', () => { phase = b.dataset.phase; renderCreators(v); wire(v); }));
   }
 
@@ -558,7 +574,9 @@
 
   // ---------- shared wiring ----------
   function wire(root) {
-    root.querySelectorAll('[data-sort]').forEach((b) => b.addEventListener('click', async () => { await api('sort_dm', { id: b.dataset.sort, creator: !!b.dataset.yes }); toast(b.dataset.yes ? 'Added to DMs' : 'Hidden'); await redraw(); }));
+    root.querySelectorAll('[data-trash]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); trashSet(b.dataset.trash, true, b); }));
+    root.querySelectorAll('[data-restore]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); trashSet(b.dataset.restore, false, b); }));
+    root.querySelectorAll('[data-sort]').forEach((b) => b.addEventListener('click', async () => { await api('sort_dm', { id: b.dataset.sort, creator: !!b.dataset.yes }); toast(b.dataset.yes ? 'Added to DMs' : 'Moved to Trash'); await redraw(); }));
     root.querySelectorAll('[data-open]').forEach((el) => el.addEventListener('click', (e) => { if (e.target.closest('button, input, a, select')) return; openCreator(el.dataset.open); }));
     root.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.goto; renderTabs(); render(); }));
     root.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => copy(b.dataset.copy)));
@@ -621,7 +639,7 @@
       <div class="sb">
         <div class="row" style="gap:14px"><div class="ava" style="width:58px;height:58px;font-size:22px">${esc(initials(c.name))}</div><div class="grow"><h2>${esc(c.name)}</h2><div class="small" style="color:var(--ink2)">${links || esc(at(handleOf(c)))}${c.avg_views ? ` · ${short(c.avg_views)} average views` : c.views_auto ? ' · checking their views…' : ''}</div></div></div>
         ${ph !== 'closed' ? `<div class="steps">${order.map((k, i) => `<div class="${i < idx ? 'done' : i === idx ? 'on' : ''}">${PHASES.find((p) => p.key === k).label}</div>`).join('')}</div>` : ''}
-        <div class="next" style="margin-top:14px"><p class="eyebrow">${STAGE[c.stage]}</p><h3>${esc(nx.t)}</h3>${c.next_step ? `<p class="sub">Your note: ${esc(c.next_step)}${c.next_step_at ? ` (${when(c.next_step_at)})` : ''}</p>` : ''}<div style="margin-top:14px">${action}</div>
+        <div class="next" style="margin-top:14px"><p class="eyebrow">${STAGE[c.stage]}</p><h3>${esc(nx.t)}</h3>${c.next_step ? `<p class="sub">Your note: ${esc(c.next_step)}${c.next_step_at ? ` (${when(c.next_step_at)})` : ''}</p>` : ''}<div style="margin-top:14px">${action}</div>${['dmed', 'replied'].includes(c.stage) && editable ? `<p style="margin:12px 0 0"><button class="link" type="button" data-trash="${c.id}" style="color:var(--warn)">Not a creator? Move to Trash</button></p>` : ''}
           ${editable ? `<div class="row" style="margin-top:12px"><span class="small muted">Or move to</span><select class="in" id="sStage" style="height:36px;width:auto;flex:1">${stageOpts}</select></div>` : ''}</div>`;
 
     if (c.messages?.length) h += `<div class="glass card" style="margin-top:14px"><p class="eyebrow">${c.source === 'email' ? 'Emails' : 'Instagram DMs'}</p>${c.auto_note ? `<p class="sub" style="margin-bottom:8px">${esc(c.auto_note)}</p>` : ''}<div class="chat">${c.messages.map((x) => `<div class="${x.from}">${esc(x.text)}</div>`).join('')}</div></div>`;
@@ -732,6 +750,15 @@
         <div class="wide"><button class="btn gold big full">Send invite</button><p class="small muted" style="margin:10px 0 0;text-align:center">Goes out from the QuranScroll calendar with a Google Meet link. Nothing is sent until you press this.</p></div></form>`);
     m.querySelector('#ivAsk')?.addEventListener('click', () => navigator.clipboard.writeText(ask).then(() => toast('Copied'), () => toast('Couldn’t copy. Select the text instead', true)));
     m.querySelector('#ivForm').addEventListener('submit', async (e) => { e.preventDefault(); const to = $('ivTo').value.trim(); await api('invite_send', { id: c.id, to, at: new Date(`${$('ivDate').value}T${$('ivTime').value}`).toISOString() }); closeModal(); phase = 'meeting'; toast('Preview: the invite would go out now'); await load(true); });
+  }
+
+  // Hides or un-hides a person on this page only. Nothing on Instagram changes.
+  async function trashSet(id, trashed, btn) {
+    if (btn) btn.disabled = true;
+    try { await api('trash_set', { id, trashed }); } catch { if (btn) btn.disabled = false; return; }
+    if (trashed) closeAll();
+    toast(trashed ? 'Moved to Trash' : 'Restored');
+    await load();
   }
 
   async function setStage(c, stage) {
@@ -976,6 +1003,8 @@
       mk('c8', 'Sample: Amina D.', 'sample.amina', 'email_sent', 47800, 71500, 'Modest fashion', [msg('us', 'Salam Amina, I would love to set up a quick call about working with QuranScroll.', -2)], { source: 'email', email: 'amina@example.com', added_by: 'Gmail', stage_changed_at: iso(-2) }),
       mk('c9', 'Sample: Tariq B.', 'sample.tariq', 'email_replied', 15900, 20400, 'Deen reminders', [msg('us', 'Salam Tariq, are you open to a call this week?', -3), msg('them', 'Walaikum salam, sounds good. What days work for you?', -1)], { source: 'email', email: 'tariq@example.com', added_by: 'Gmail' }),
       mk('c7', 'Sample: Zayd H.', 'sample.zayd', 'ghosted', 6300, 9100, 'Vlogs', []),
+      mk('c10', 'Sample: Sara (not a creator)', 'sample.sara', 'replied', null, null, null, [msg('them', 'Salam, is the app free? My mom wants to try it')], { views_auto: false }),
+      mk('c11', 'Sample: Follower Shop', 'sample.shop', 'replied', null, null, null, [msg('them', 'Grow your page to 50K followers fast, DM us')], { views_auto: false, trashed_at: iso(-1) }),
     ],
     deals: [
       { id: 'x4', creator_id: 'c4', kind: 'trial', structure: 'per_video', videos: 1, price_per_video: 50, posts_per_week: 1, first_payment_pct: 0, status: 'active' },
@@ -1014,11 +1043,12 @@
       case 'payment_delete': DB.payments = DB.payments.filter((x) => x.id !== p.id); return {};
       case 'settings_save': Object.assign(DB.settings, p); return {};
       case 'invite_send': { const c = DB.creators.find((x) => x.id === p.id); c.stage = 'call_booked'; c.meeting_at = p.at; c.invite_sent = p.to; c.email = p.to; c.stage_changed_at = iso(0); logIt(c.id, `Meeting invite sent to ${p.to}`, 'You'); return {}; }
-      case 'sort_dm': { const u = DB.unsure.find((x) => x.id === p.id); DB.unsure = DB.unsure.filter((x) => x.id !== p.id); if (p.creator) { const c = mk(nid(), '@' + u.handle, u.handle, 'replied', null, null, null, [msg('them', u.text)]); DB.creators.unshift(c); logIt(c.id, 'You marked this person as a creator', 'You'); fillViews(c, 14200, 22500); } return {}; }
+      case 'trash_set': { const c = DB.creators.find((x) => x.id === p.id); c.trashed_at = p.trashed ? iso(0) : null; logIt(c.id, p.trashed ? 'Moved to Trash' : 'Restored from Trash', 'You'); return {}; }
+      case 'sort_dm': { const u = DB.unsure.find((x) => x.id === p.id); DB.unsure = DB.unsure.filter((x) => x.id !== p.id); if (!p.creator) DB.creators.push(mk(nid(), '@' + u.handle, u.handle, 'replied', null, null, null, [msg('them', u.text)], { views_auto: false, trashed_at: iso(0) })); if (p.creator) { const c = mk(nid(), '@' + u.handle, u.handle, 'replied', null, null, null, [msg('them', u.text)]); DB.creators.unshift(c); logIt(c.id, 'You marked this person as a creator', 'You'); fillViews(c, 14200, 22500); } return {}; }
       default: toast('Not in this preview', true); throw new Error('preview');
     }
   }
-  const redraw = async () => { S = await api('load'); renderTabs(); render(); if (openId) openCreator(openId); };
+  const redraw = async () => { S = await api('load'); splitTrash(S); renderTabs(); render(); if (openId) openCreator(openId); };
   function fillViews(c, avg, fol) { setTimeout(() => { c.avg_views = avg; c.followers = fol; logIt(c.id, `Checked their last 12 reels: about ${fmt(avg)} views each`); redraw(); toast(`${c.name}: average views filled in`); }, 2600); }
   let step = 0, demoC = null, demoE = null;
   const STEPS = ['Send a test DM', 'They agree on a time', 'Email a creator', 'They email back', 'Start over'];

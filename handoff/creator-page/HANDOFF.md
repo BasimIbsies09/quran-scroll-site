@@ -33,7 +33,7 @@ Prices, trial and monthly deals, ghosting, notes, posts, payments and contracts 
 
 If creating or signing a contract sets a stage on the server, decide what it should set now. Otherwise a creator in Trial could show under Meeting again.
 
-**New fields per creator in `load`:** `source` (`dm` or `email`), `messages` (`[{ from: 'them' | 'us', text, at }]`, newest last), `meeting_at`, `invite_sent` (the address), `auto_note` (why the AI moved them) and `views_auto` (true while views are being looked up).
+**New fields per creator in `load`:** `source` (`dm` or `email`), `messages` (`[{ from: 'them' | 'us', text, at }]`, newest last), `meeting_at`, `invite_sent` (the address), `auto_note` (why the AI moved them), `views_auto` (true while views are being looked up) and `trashed_at` (set when someone is moved to Trash, otherwise null).
 
 **New top-level fields in `load`:** `unsure` (`[{ id, handle, text, why }]`), `manychat_connected` and `gmail_connected`.
 
@@ -42,7 +42,14 @@ If creating or signing a contract sets a stage on the server, decide what it sho
 | Action | Payload | Does |
 | --- | --- | --- |
 | `invite_send` | `id, to, title, at, minutes, include_basim, message` | Creates the event with a Meet link on the QuranScroll calendar, emails the guests, sets `meeting_at`, `invite_sent` and the stage `call_booked` |
-| `sort_dm` | `id, creator` | Answers "Is this a creator?". True adds the person, false hides them |
+| `sort_dm` | `id, creator` | Answers "Is this a creator?". True adds the person. False stores them as a creator with `trashed_at` set, so it can be undone from Trash |
+| `trash_set` | `id, trashed` | Sets `trashed_at` to now (true) or null (false). The stage is not changed, so Restore puts them back where they were |
+
+**Trash:** in the DMs section, a person who isn't a creator can be moved to Trash (a button on the card, or "Not a creator? Move to Trash" in their sheet). The page splits trashed people out of `creators` after `load`, so counts, Today, Money and search ignore them, and the Trash list in DMs can restore them. Trash only hides them on this page: it doesn't delete the Instagram chat, block or message anyone, and there is no permanent delete. On the server:
+
+- New DMs or emails from a trashed person are saved but don't restore them or add them again. Match people by their Instagram ID (ManyChat subscriber or IG user ID), not by handle, since handles change.
+- The AI never trashes or restores anyone, and skips trashed people for average-view lookups.
+- Decide who may trash and restore (admin only, or outreach logins too) and enforce it in `trash_set`.
 
 **Access:** decide whether outreach logins may read messages and send invites. The page currently shows both to them. Enforce the answer on the server, not only on the page.
 
