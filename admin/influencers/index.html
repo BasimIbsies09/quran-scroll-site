@@ -202,6 +202,11 @@
   .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 60; padding: 11px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; background: rgba(6,52,42,.92); border: 1px solid var(--rim); backdrop-filter: blur(16px); box-shadow: 0 10px 30px rgba(0,0,0,.35); max-width: calc(100% - 32px); }
   .toast.bad { color: var(--warn); }
   @media print { body { background: #fff; } body * { visibility: hidden; } .paper, .paper * { visibility: visible; } .paper { position: absolute; inset: 0; } }
+  .chat { display: grid; gap: 8px; margin-top: 8px; }
+  .chat div { max-width: 82%; padding: 9px 13px; border-radius: 16px; font-size: 14px; background: rgba(255,255,255,.09); justify-self: start; }
+  .chat .us { justify-self: end; background: var(--goldBg); }
+  .item .last { color: var(--ink3); font-style: italic; }
+  @media (max-width: 560px) { .item.click.glass { flex-wrap: wrap; } .item.click.glass > .grow { flex: 1 0 calc(100% - 60px); } .item.click.glass > .grow .row { flex-wrap: wrap; } }
 </style>
 </head>
 <body>
@@ -238,20 +243,22 @@
   const SIGN_URL = 'https://quranscrollapp.com/sign/?t=';
 
   const STAGES = [
-    ['dmed', 'DMed'], ['replied', 'Replied'], ['group_chat', 'In group chat'], ['call_booked', 'Call booked'],
-    ['terms_agreed', 'Terms agreed'], ['contract_sent', 'Contract sent'], ['signed', 'Signed'], ['trial_live', 'Trial posting'],
-    ['trial_review', 'Trial review'], ['long_term', 'Long term'], ['dropped', 'Dropped'], ['ghosted', 'Ghosted'],
+    ['dmed', 'DM sent'], ['replied', 'DM received'], ['email_sent', 'Email sent'], ['email_replied', 'Email reply received'], ['call_booked', 'Meeting scheduled'],
+    ['trial_live', 'Trial reel'], ['trial_review', 'Decide'], ['long_term', 'Monthly'], ['ghosted', 'Ghosted'],
   ];
   const STAGE = Object.fromEntries(STAGES);
-  const OUTREACH = ['dmed', 'replied', 'group_chat', 'call_booked', 'ghosted', 'dropped'];
+  // Stages from the older flow. The database keeps them; the page shows each one at its closest new stage.
+  const OLD_STAGE = { group_chat: 'replied', terms_agreed: 'call_booked', contract_sent: 'call_booked', signed: 'trial_live', dropped: 'ghosted' };
+  const OUTREACH = ['dmed', 'replied', 'email_sent', 'email_replied', 'call_booked', 'ghosted'];
   const PHASES = [
-    { key: 'outreach', label: 'Outreach', stages: ['dmed', 'replied'] },
-    { key: 'talking', label: 'Talking', stages: ['group_chat', 'call_booked'] },
-    { key: 'closing', label: 'Closing', stages: ['terms_agreed', 'contract_sent'] },
-    { key: 'live', label: 'Live', stages: ['signed', 'trial_live', 'trial_review', 'long_term'] },
-    { key: 'closed', label: 'Closed', stages: ['dropped', 'ghosted'] },
+    { key: 'dms', label: 'DMs', stages: ['dmed', 'replied'] },
+    { key: 'emails', label: 'Emails', stages: ['email_sent', 'email_replied'] },
+    { key: 'meeting', label: 'Meeting', stages: ['call_booked'] },
+    { key: 'trial', label: 'Trial', stages: ['trial_live', 'trial_review'] },
+    { key: 'monthly', label: 'Monthly', stages: ['long_term'] },
+    { key: 'closed', label: 'Ghosted', stages: ['ghosted'] },
   ];
-  const phaseOf = (stage) => PHASES.find((p) => p.stages.includes(stage))?.key ?? 'outreach';
+  const phaseOf = (stage) => PHASES.find((p) => p.stages.includes(stage))?.key ?? 'dms';
   const PLATFORMS = [['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['youtube', 'YouTube Shorts']];
   const POST_STATUS = [['scheduled', 'Not posted'], ['draft_submitted', 'Draft sent to us'], ['approved', 'Draft approved'], ['posted', 'Posted'], ['missed', 'Missed']];
 
@@ -284,7 +291,7 @@
   let token = store.get(KEY);
   let S = null;
   let tab = 'today';
-  let phase = 'outreach';
+  let phase = 'dms';
   let query = '';
   let openId = null;
 
@@ -337,19 +344,18 @@
   // What this creator needs next, in plain words.
   function nextFor(c) {
     const st = isAdmin() ? stats(c.id) : null;
+    const first = (c.meeting_at && c.stage === 'call_booked') ? new Date(c.meeting_at).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '';
     switch (c.stage) {
-      case 'dmed': return { t: 'Waiting for them to reply to the DM', move: ['replied', 'They replied'] };
-      case 'replied': return { t: 'Add them to the iMessage group', move: ['group_chat', 'They’re in the group'] };
-      case 'group_chat': return { t: 'Book a call with them', move: ['call_booked', 'Call is booked'] };
-      case 'call_booked': return { t: 'Have the call, then add what you agreed', admin: 'terms' };
-      case 'terms_agreed': return st?.deal ? { t: 'Review the deal and send the contract', admin: 'contract' } : { t: 'Add the deal terms from the call', admin: 'terms' };
-      case 'contract_sent': return st?.contract?.viewed_at ? { t: 'They opened the contract. Waiting for their signature', admin: 'link', tone: 'gold' } : { t: 'Send them the signing link', admin: 'link' };
-      case 'signed': case 'trial_live': case 'long_term':
-        if (st?.late.length) return { t: `${st.late.length} post${st.late.length > 1 ? 's are' : ' is'} late. Chase them in the group`, tone: 'warn' };
-        if (st?.nextPost) return { t: `Next post due ${when(st.nextPost.due_date)}` };
-        if (c.stage !== 'long_term' && st?.posts.length && st.posts.every((p) => p.status === 'posted' || p.status === 'missed')) return { t: 'Trial done. Add views and decide', move: ['trial_review', 'Review the trial'] };
-        return { t: c.stage === 'signed' ? 'Signed. Posts start soon' : 'Posting' };
-      case 'trial_review': return { t: 'Decide: keep them long term or drop', move: ['long_term', 'Keep long term'] };
+      case 'dmed': return { t: 'Waiting for them to reply' };
+      case 'replied': return { t: 'Talking in DMs. Moves on its own once you agree on a time', move: ['call_booked', 'Meeting is scheduled'] };
+      case 'email_sent': return { t: `Emailed ${when(c.stage_changed_at)}. Waiting for a reply` };
+      case 'email_replied': return { t: 'Talking by email. Moves on its own once you agree on a time', move: ['call_booked', 'Meeting is scheduled'] };
+      case 'call_booked': return { t: first ? `Meeting ${first}. Add the price after` : 'Add the price you agreed on', admin: 'price' };
+      case 'trial_live':
+        if (st?.late.length) return { t: 'The trial reel is late', tone: 'warn', move: ['trial_review', 'Trial reel is posted'] };
+        return { t: st?.nextPost ? `Trial reel due ${when(st.nextPost.due_date)}` : 'Waiting for the trial reel', move: ['trial_review', 'Trial reel is posted'] };
+      case 'trial_review': return { t: 'Trial is done. Do we want them?', admin: 'decide' };
+      case 'long_term': return st?.late.length ? { t: `${st.late.length} late post${st.late.length > 1 ? 's' : ''}`, tone: 'warn' } : { t: st?.nextPost ? `Next post due ${when(st.nextPost.due_date)}` : 'Posting monthly' };
       default: return { t: STAGE[c.stage] };
     }
   }
@@ -364,6 +370,7 @@
   async function load(keepOpen) {
     if (!token) return showLock();
     try { S = await api('load'); } catch { return; }
+    for (const c of S.creators) c.stage = OLD_STAGE[c.stage] ?? c.stage;
     $('lock').hidden = true; $('app').hidden = false;
     const h = new Date().getHours();
     $('who').textContent = `${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'} · ${S.role === 'admin' ? 'Admin' : S.actor}`;
@@ -377,6 +384,7 @@
     if (!isAdmin()) return [];
     const out = [];
     const t = today();
+    for (const u of S.unsure || []) out.push({ tone: '', ic: I.chat, title: `Is @${u.handle} a creator?`, sub: `“${u.text}” · ${u.why}`, act: `<span class="row" style="gap:6px"><button class="btn sm gold" data-sort="${u.id}" data-yes="1">Yes</button><button class="btn sm" data-sort="${u.id}">No</button></span>` });
     for (const x of S.calls || []) {
       if (x.status === 'new') out.push({ tone: 'gold', ic: I.chat, title: `New call to sort: “${x.title || 'Untitled'}”`, sub: 'Pick which creator it was with', act: `<button class="btn sm" data-call-assign-open="${x.id}">Choose creator</button>` });
       else if (x.status === 'matched' && x.extracted) { const c = S.creators.find((y) => y.id === x.creator_id); if (c) out.push({ tone: 'gold', ic: I.chat, title: `Deal terms ready for ${c.name}`, sub: x.extracted.summary || 'From the call', act: `<button class="btn sm gold" data-call-deal="${x.id}">Review</button>` }); }
@@ -385,8 +393,8 @@
       const st = stats(c.id);
       if (st.late.length) out.push({ tone: 'warn', ic: I.alert, title: `${c.name} has ${st.late.length} late post${st.late.length > 1 ? 's' : ''}`, sub: `Was due ${when(st.late[0].due_date)}. Message them in the group`, open: c.id });
       if (st.contract?.status === 'sent' && Date.now() - new Date(st.contract.created_at) > 2 * 864e5) out.push({ tone: '', ic: I.pen, title: `${c.name} hasn’t signed yet`, sub: st.contract.viewed_at ? 'They opened it' : 'They haven’t opened it', act: `<button class="btn sm" data-copy="${SIGN_URL + st.contract.sign_token}">Copy link</button>` });
-      if (c.stage === 'trial_review') out.push({ tone: 'gold', ic: I.star, title: `Decide on ${c.name}’s trial`, sub: st.realCPM != null ? `Real CPM ${usd(st.realCPM, 2)} on ${short(st.views)} views` : 'Add their views first', open: c.id });
-      if (c.next_step_at && c.next_step_at <= t && !['dropped', 'ghosted'].includes(c.stage)) out.push({ tone: '', ic: I.chat, title: `Follow up with ${c.name}`, sub: c.next_step || 'Reminder', open: c.id });
+      if (c.stage === 'trial_review') out.push({ tone: 'gold', ic: I.star, title: `Do we want ${c.name}?`, sub: st.realCPM != null ? `Real CPM ${usd(st.realCPM, 2)} on ${short(st.views)} views` : 'Add their views first', open: c.id });
+      if (c.next_step_at && c.next_step_at <= t && c.stage !== 'ghosted') out.push({ tone: '', ic: I.chat, title: `Follow up with ${c.name}`, sub: c.next_step || 'Reminder', open: c.id });
       for (const p of st.posted) if (p.views == null && p.posted_at && p.posted_at <= plusDays(-5)) out.push({ tone: '', ic: I.eye, title: `Add views for ${c.name}’s post`, sub: `Posted ${when(p.posted_at)}`, act: `<input class="views" type="number" min="0" placeholder="Views" data-post-views="${p.id}">` });
     }
     for (const p of S.payments || []) {
@@ -414,7 +422,7 @@
     const t = today(), month = t.slice(0, 7);
     const paid = S.payments.filter((p) => p.paid_at), unpaid = S.payments.filter((p) => !p.paid_at);
     const sum = (a) => a.reduce((x, p) => x + n(p.amount), 0);
-    const liveN = S.creators.filter((c) => phaseOf(c.stage) === 'live').length;
+    const liveN = S.creators.filter((c) => ['trial', 'monthly'].includes(phaseOf(c.stage))).length;
     const { cpm, views } = blended();
     const [tone] = cpmTone(cpm);
     const list = todos();
@@ -425,7 +433,7 @@
       <div class="stats">
         <div class="glass stat"><div class="k">Spent this month</div><div class="v num">${usd(sum(paid.filter((p) => String(p.paid_at).startsWith(month))))}</div><div class="s">${usd(sum(paid))} all time</div></div>
         <div class="glass stat"><div class="k">Still to pay</div><div class="v num">${usd(sum(unpaid))}</div><div class="s">across signed deals</div></div>
-        <div class="glass stat"><div class="k">Creators live</div><div class="v num">${liveN}</div><div class="s">${S.creators.filter((c) => ['outreach', 'talking', 'closing'].includes(phaseOf(c.stage))).length} in the pipeline</div></div>
+        <div class="glass stat"><div class="k">Creators live</div><div class="v num">${liveN}</div><div class="s">${S.creators.filter((c) => ['dms', 'emails', 'meeting'].includes(phaseOf(c.stage))).length} in the pipeline</div></div>
         <div class="glass stat"><div class="k">Average CPM</div><div class="v num" style="color:var(--${tone === 'warn' ? 'warn' : tone === 'ok' ? 'gold' : 'good'})">${cpm != null ? usd(cpm, 2) : '—'}</div><div class="s">${views ? short(views) + ' views so far' : 'after posts get views'}</div></div>
       </div>
       <div class="glass card"><p class="eyebrow">Needs you</p><h2>${list.length ? `${list.length} thing${list.length > 1 ? 's' : ''} to do` : 'All caught up'}</h2>
@@ -447,8 +455,8 @@
     const admin = isAdmin();
     const all = S.creators;
     const match = (c) => !q || [c.name, c.handle, c.ig_handle, c.tiktok_handle, c.yt_handle, c.niche].some((x) => String(x || '').toLowerCase().includes(q));
-    const phases = admin ? PHASES : [PHASES[0], PHASES[1], { key: 'handed', label: 'With Basim' }, PHASES[4]];
-    const inPhase = (c, k) => k === 'handed' ? ['closing', 'live'].includes(phaseOf(c.stage)) : phaseOf(c.stage) === k;
+    const phases = admin ? PHASES : [PHASES[0], PHASES[1], PHASES[2], { key: 'handed', label: 'With Basim' }, PHASES[5]];
+    const inPhase = (c, k) => k === 'handed' ? ['trial', 'monthly'].includes(phaseOf(c.stage)) : phaseOf(c.stage) === k;
     if (!phases.some((p) => p.key === phase)) phase = phases[0].key;
     const list = all.filter((c) => match(c) && (q ? true : inPhase(c, phase)));
     v.innerHTML = `
@@ -458,9 +466,9 @@
         const nx = nextFor(c); const st = admin ? stats(c.id) : null;
         return `<div class="item click glass" style="border-radius:20px" data-open="${c.id}"><div class="ava">${esc(initials(c.name))}</div>
           <div class="grow"><div class="row" style="gap:8px"><span class="ttl">${esc(c.name)}</span><span class="meta">${esc(at(handleOf(c)))}</span></div>
-          <div class="meta" style="color:${nx.tone === 'warn' ? 'var(--warn)' : 'var(--ink2)'}">${esc(nx.t)}</div></div>
-          <div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">${c.avg_views ? `<span class="chip">${short(c.avg_views)} views</span>` : ''}${st?.deal ? `<span class="chip">${usd(dealValue(st.deal))}</span>` : ''}<span class="chip ${phaseOf(c.stage) === 'live' ? 'good' : ''}">${STAGE[c.stage]}</span></div></div>`;
-      }).join('') : `<div class="glass empty"><div class="big">${q ? 'No one matches that' : { outreach: 'No one in outreach', talking: 'No one talking yet', closing: 'No deals closing', live: 'No live creators yet', closed: 'Nothing closed', handed: 'No one handed over yet' }[phase]}</div>${q ? '' : 'Creators move here as they progress.'}</div>`}</div>`;
+          <div class="meta" style="color:${nx.tone === 'warn' ? 'var(--warn)' : 'var(--ink2)'}">${esc(nx.t)}</div>${['dms', 'emails'].includes(phaseOf(c.stage)) && c.messages?.length ? `<div class="meta last">“${esc(c.messages.at(-1).text)}”</div>` : ''}</div>
+          <div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">${c.avg_views ? `<span class="chip">${short(c.avg_views)} avg views</span>` : c.views_auto ? '<span class="chip gold">Checking views…</span>' : ''}${st?.deal ? `<span class="chip">${usd(dealValue(st.deal))}</span>` : ''}<span class="chip ${['trial', 'monthly'].includes(phaseOf(c.stage)) ? 'good' : ''}">${STAGE[c.stage]}</span></div></div>`;
+      }).join('') : `<div class="glass empty"><div class="big">${q ? 'No one matches that' : { dms: 'No open DMs', emails: 'No open emails', meeting: 'No meetings scheduled', trial: 'No trials running', monthly: 'No monthly creators yet', closed: 'No one ghosted', handed: 'No one handed over yet' }[phase]}</div>${q ? '' : 'Creators move here as they progress.'}</div>`}</div>`;
     const qi = $('q'); qi.addEventListener('input', () => { query = qi.value; const pos = qi.selectionStart; renderCreators(v); wire(v); $('q').focus(); $('q').setSelectionRange(pos, pos); });
     $('addCreator').addEventListener('click', () => editCreator(null));
     v.querySelectorAll('[data-phase]').forEach((b) => b.addEventListener('click', () => { phase = b.dataset.phase; renderCreators(v); wire(v); }));
@@ -531,9 +539,11 @@
           <label class="f">Company<input name="legal_name" value="${esc(co.legal_name)}"></label>
           <label class="f">Doing business as<input name="dba" value="${esc(co.dba)}"></label>
           <div class="wide"><button class="btn gold">Save</button></div></form></div>
+      <div class="glass card"><p class="eyebrow">Instagram</p><h3>ManyChat</h3><p class="sub">${S.manychat_connected ? 'Connected.' : 'Not connected yet.'} New DMs add the person, and AI moves them up to “Meeting scheduled”. It never sets a price, ghosts anyone or moves a person backwards.</p></div>
+      <div class="glass card"><p class="eyebrow">Email</p><h3>QuranScroll Gmail</h3><p class="sub">${S.gmail_connected ? 'Connected.' : 'Not connected yet.'} When you email a creator, they show up under Emails. Replies and agreed times move them along the same way as DMs.</p></div>
       <div class="glass card"><p class="eyebrow">Calls</p><h3>Granola</h3><p class="sub">${S.granola_connected ? `Connected. New calls are checked every 15 minutes. Put the creator’s @handle in the meeting title so it matches on its own.` : 'In the Granola desktop app, create a personal API key, then paste it here. It’s stored encrypted and never shown again.'}</p>
         <form id="sGr" class="row wrap-ok" style="margin-top:14px"><input class="in grow" name="key" type="password" placeholder="${S.granola_connected ? 'Paste a new key to replace it' : 'grn_…'}" autocomplete="off" style="flex:1;min-width:220px"><button class="btn">${S.granola_connected ? 'Replace key' : 'Connect'}</button>${S.granola_connected ? '<button class="btn" type="button" id="syncNow">Check now</button>' : ''}</form></div>
-      <div class="glass card"><p class="eyebrow">Team</p><h3>Logins for your DMer</h3><p class="sub">They can add creators and move them up to “Call booked”. They never see prices, payments, contracts or calls.</p>
+      <div class="glass card"><p class="eyebrow">Team</p><h3>Logins for your DMer</h3><p class="sub">They can add creators and move them up to “Meeting scheduled”. They never see prices, payments, contracts or calls.</p>
         <div class="list">${(S.outreach_tokens || []).map((l) => `<div class="item"><div class="ava">${esc(initials(l))}</div><div class="grow ttl">${esc(l)}</div><button class="btn sm danger" data-revoke="${esc(l)}">Remove</button></div>`).join('')}</div>
         <form id="sTok" class="row wrap-ok" style="margin-top:12px"><input class="in" name="label" placeholder="Their first name" style="flex:1;min-width:180px"><button class="btn">Create login</button></form><div id="sTokOut"></div></div>
       <div class="glass card"><p class="eyebrow">Pricing</p><h3>CPM targets</h3><p class="sub">What we pay per 1,000 views.</p>
@@ -557,6 +567,7 @@
 
   // ---------- shared wiring ----------
   function wire(root) {
+    root.querySelectorAll('[data-sort]').forEach((b) => b.addEventListener('click', async () => { b.disabled = true; try { await api('sort_dm', { id: b.dataset.sort, creator: !!b.dataset.yes }); } catch { b.disabled = false; return; } toast(b.dataset.yes ? 'Added to DMs' : 'Hidden'); await load(true); }));
     root.querySelectorAll('[data-open]').forEach((el) => el.addEventListener('click', (e) => { if (e.target.closest('button, input, a, select')) return; openCreator(el.dataset.open); }));
     root.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.goto; renderTabs(); render(); }));
     root.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => copy(b.dataset.copy)));
@@ -591,7 +602,7 @@
     const editable = admin || OUTREACH.includes(c.stage);
     const st = admin ? stats(id) : null;
     const ph = phaseOf(c.stage);
-    const order = ['outreach', 'talking', 'closing', 'live'];
+    const order = [c.source === 'email' || ph === 'emails' ? 'emails' : 'dms', 'meeting', 'trial', 'monthly'];
     const idx = order.indexOf(ph);
     const nx = nextFor(c);
     const links = [c.ig_handle && `<a href="https://instagram.com/${esc(String(c.ig_handle).replace(/^@/, ''))}" target="_blank" rel="noopener">Instagram</a>`, c.tiktok_handle && `<a href="https://tiktok.com/@${esc(String(c.tiktok_handle).replace(/^@/, ''))}" target="_blank" rel="noopener">TikTok</a>`, c.yt_handle && `<a href="https://youtube.com/@${esc(String(c.yt_handle).replace(/^@/, ''))}" target="_blank" rel="noopener">YouTube</a>`].filter(Boolean).join(' · ');
@@ -599,20 +610,30 @@
 
     // Next-step action
     let action = '';
-    if (nx.move && editable && (admin || OUTREACH.includes(nx.move[0]))) action = `<button class="btn gold big full" data-move="${nx.move[0]}">${nx.move[1]}</button>`;
+    if (admin && nx.admin === 'price') action = `<form id="qPrice" class="stack"><div class="seg" id="qKind"><button type="button" data-k="trial" aria-pressed="true"><b>Trial reel</b><small>One reel to test them</small></button><button type="button" data-k="monthly" aria-pressed="false"><b>Not a trial</b><small>Go straight to monthly</small></button></div>
+      <label class="f"><span id="qLab">Price for the trial reel ($)</span><input id="qAmt" type="number" min="0" inputmode="decimal" required placeholder="50"></label><div class="small" id="qCpm" style="color:var(--ink2)"></div><button class="btn gold big full">Save price</button></form>`;
+    if (admin && nx.admin === 'decide') action = `<div class="grid"><button class="btn gold big" id="qWant" type="button">We want them</button><button class="btn big danger" id="qGhost" type="button">Ghost this person</button></div>
+      <form id="qMonth" class="stack" style="margin-top:14px" hidden><div class="grid"><label class="f">Price per month ($)<input id="qmAmt" type="number" min="0" inputmode="decimal" required placeholder="200"></label><label class="f">Reels per month<input id="qmN" type="number" min="1" value="4" required></label></div><div class="small" id="qmCpm" style="color:var(--ink2)"></div><button class="btn gold big full">Move to monthly</button></form>`;
+    if (nx.move && !action && editable && (admin || OUTREACH.includes(nx.move[0]))) action = `<button class="btn gold big full" data-move="${nx.move[0]}">${nx.move[1]}</button>`;
     else if (admin && nx.admin === 'terms') action = `<div class="grid"><button class="btn gold big" id="aTerms">Add deal terms</button>${(S.calls || []).some((x) => x.creator_id === id && x.extracted) ? '<button class="btn big" id="aFromCall">Use the Granola call</button>' : ''}</div>`;
     else if (admin && nx.admin === 'contract') action = `<button class="btn gold big full" data-preview="${st.deal.id}">Review &amp; send contract</button>`;
     else if (admin && nx.admin === 'link' && st.contract) action = `<div class="grid"><button class="btn gold big" data-copy="${SIGN_URL + st.contract.sign_token}">Copy signing link</button><button class="btn big" data-view-contract="${st.contract.id}">View contract</button></div>`;
     else if (!admin && !editable) action = `<p class="small muted" style="margin:6px 0 0">Basim is handling this creator now.</p>`;
 
+    if (['replied', 'email_replied', 'email_sent', 'call_booked'].includes(c.stage)) {
+      const inv = c.invite_sent ? `<div class="inset row" style="margin-bottom:12px"><div class="grow small">Invite sent to ${esc(c.invite_sent)}</div><button class="btn sm" id="qInvite" type="button">Send again</button></div>` : `<button class="btn big full${c.stage === 'call_booked' ? '' : ' gold'}" id="qInvite" type="button" style="margin-bottom:12px">Draft meeting invite</button>`;
+      action = inv + (c.stage === 'call_booked' ? action : action.replace('btn gold big full', 'btn big full'));
+    }
+
     let h = `<div class="scrim" data-close-sheet></div><aside class="sheet" role="dialog" aria-label="${esc(c.name)}">
       <div class="sh"><div class="row"><button class="btn sm ghost" data-close-sheet>‹ Back</button><span class="grow"></span>${editable ? '<button class="btn sm" id="sEdit">Edit</button>' : ''}</div></div>
       <div class="sb">
-        <div class="row" style="gap:14px"><div class="ava" style="width:58px;height:58px;font-size:22px">${esc(initials(c.name))}</div><div class="grow"><h2>${esc(c.name)}</h2><div class="small" style="color:var(--ink2)">${links || esc(at(handleOf(c)))}${c.avg_views ? ` · ${short(c.avg_views)} views per video` : ''}</div></div></div>
+        <div class="row" style="gap:14px"><div class="ava" style="width:58px;height:58px;font-size:22px">${esc(initials(c.name))}</div><div class="grow"><h2>${esc(c.name)}</h2><div class="small" style="color:var(--ink2)">${links || esc(at(handleOf(c)))}${c.avg_views ? ` · ${short(c.avg_views)} average views` : c.views_auto ? ' · checking their views…' : ''}</div></div></div>
         ${ph !== 'closed' ? `<div class="steps">${order.map((k, i) => `<div class="${i < idx ? 'done' : i === idx ? 'on' : ''}">${PHASES.find((p) => p.key === k).label}</div>`).join('')}</div>` : ''}
         <div class="next" style="margin-top:14px"><p class="eyebrow">${STAGE[c.stage]}</p><h3>${esc(nx.t)}</h3>${c.next_step ? `<p class="sub">Your note: ${esc(c.next_step)}${c.next_step_at ? ` (${when(c.next_step_at)})` : ''}</p>` : ''}<div style="margin-top:14px">${action}</div>
           ${editable ? `<div class="row" style="margin-top:12px"><span class="small muted">Or move to</span><select class="in" id="sStage" style="height:36px;width:auto;flex:1">${stageOpts}</select></div>` : ''}</div>`;
 
+    if (c.messages?.length) h += `<div class="glass card" style="margin-top:14px"><p class="eyebrow">${c.source === 'email' ? 'Emails' : 'Instagram DMs'}</p>${c.auto_note ? `<p class="sub" style="margin-bottom:8px">${esc(c.auto_note)}</p>` : ''}<div class="chat">${c.messages.map((x) => `<div class="${x.from}">${esc(x.text)}</div>`).join('')}</div></div>`;
     if (admin) {
       if (st.deal || st.posts.length) h += `<div class="stats" style="grid-template-columns:repeat(3,1fr);margin:14px 0 0">
         <div class="glass stat"><div class="k">Paid</div><div class="v num" style="font-size:22px">${usd(st.paid)}</div><div class="s">${st.owed ? usd(st.owed) + ' to go' : 'nothing owed'}</div></div>
@@ -624,7 +645,7 @@
         h += `<div class="glass card" style="margin-top:14px"><div class="row"><div class="grow"><p class="eyebrow">${d.kind === 'trial' ? 'Trial deal' : 'Long-term deal'}${d.status === 'draft' ? ' · draft' : ''}</p><h3>${d.structure === 'retainer' ? `${usd(d.retainer_monthly)} a month for ${n(d.months)} month${n(d.months) > 1 ? 's' : ''}` : `${n(d.videos)} video${n(d.videos) > 1 ? 's' : ''} at ${usd(d.price_per_video)}`}</h3></div><button class="btn sm" id="sDealEdit">Edit</button></div>
           <div class="facts" style="margin-top:12px">
             <div><span>Total</span>${usd(dealValue(d))}${bonusMax(d) ? ` + up to ${usd(bonusMax(d))} bonus` : ''}</div>
-            <div><span>Posting</span>${n(d.posts_per_week)} a week${d.start_date ? ` from ${dshort(d.start_date)}` : ''}</div>
+            <div><span>Posting</span>${d.structure === 'retainer' ? `${postCount(d)} reels a month` : '1 reel'}${d.start_date ? ` from ${dshort(d.start_date)}` : ''}</div>
             <div><span>Paid up front</span>${d.first_payment_pct}%</div>
             <div><span>Expected CPM</span>${cpmChip(expCPM(d, c.avg_views)) || '—'}</div>
           </div>
@@ -687,7 +708,39 @@
         Object.assign(p, patch); toast(patch.status === 'posted' ? 'Marked as posted. Add the views in about a week' : 'Unmarked'); openCreator(id); render();
       }));
     }
+    const cpmLine = (el, price, reels) => { const v = n(c.avg_views) * reels; $(el).textContent = price && v ? `${usd(price / v * 1000, 2)} per 1,000 views at their usual ${short(c.avg_views)}. ${cpmTone(price / v * 1000)[1]}.` : ''; };
+    const saveDeal = async (deal, stage) => { const row = await api('deal_save', { deal: { creator_id: c.id, first_payment_pct: 0, platforms: ['instagram'], expected_views_per_post: c.avg_views, ...deal } }); await api('deal_activate', { id: row.id }); await api('stage_set', { id: c.id, stage }); phase = phaseOf(stage); await load(true); };
+    $('qInvite')?.addEventListener('click', () => inviteModal(c));
+    let kind = 'trial';
+    $('qPrice')?.addEventListener('submit', async (e) => { e.preventDefault(); const amt = Number($('qAmt').value); await saveDeal(kind === 'trial' ? { kind: 'trial', structure: 'per_video', videos: 1, price_per_video: amt, posts_per_week: 1 } : { kind: 'long_term', structure: 'retainer', retainer_monthly: amt, months: 1, posts_per_week: 1 }, kind === 'trial' ? 'trial_live' : 'long_term'); toast('Price saved'); });
+    $('qAmt')?.addEventListener('input', () => cpmLine('qCpm', Number($('qAmt').value), kind === 'trial' ? 1 : 4));
+    L.querySelectorAll('#qKind button').forEach((b) => b.addEventListener('click', () => { kind = b.dataset.k; L.querySelectorAll('#qKind button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); $('qLab').textContent = kind === 'trial' ? 'Price for the trial reel ($)' : 'Price per month ($)'; cpmLine('qCpm', Number($('qAmt').value), kind === 'trial' ? 1 : 4); }));
+    $('qWant')?.addEventListener('click', () => { $('qMonth').hidden = false; $('qmAmt').focus(); });
+    $('qGhost')?.addEventListener('click', () => setStage(c, 'ghosted'));
+    $('qMonth')?.addEventListener('input', () => cpmLine('qmCpm', Number($('qmAmt').value), Number($('qmN').value)));
+    $('qMonth')?.addEventListener('submit', async (e) => { e.preventDefault(); await saveDeal({ kind: 'long_term', structure: 'retainer', retainer_monthly: Number($('qmAmt').value), months: 1, posts_per_week: Number($('qmN').value) * 12 / 52 }, 'long_term'); toast(`${c.name} is monthly now`); });
     loadTimeline(id);
+  }
+
+  // ---------- meeting invite: AI drafts, a person presses Send ----------
+  const emailIn = (c) => { const hit = (c.messages || []).filter((x) => x.from === 'them').map((x) => x.text.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/)?.[0]).filter(Boolean).at(-1); return hit ? { email: hit, src: c.source === 'email' ? 'Found in their email' : 'Found in the DMs' } : c.email ? { email: c.email, src: 'From their profile here' } : null; };
+  function inviteModal(c) {
+    const found = emailIn(c); const nm = String(c.name); const first = nm.replace(/^@/, '').split(' ')[0];
+    const d = c.meeting_at ? new Date(c.meeting_at) : null; const p2 = (x) => String(x).padStart(2, '0');
+    const ask = `Salam ${first}! What is the best email to send the meeting invite to?`;
+    const m = modal(`Meeting invite · ${esc(c.name)}`, `
+      ${found ? '' : `<div class="inset"><p class="eyebrow">No email yet</p><p class="sub" style="margin:0 0 10px">They haven’t shared an email in the chat. Send them this, and it fills in when they answer.</p><div class="row wrap-ok"><div class="grow">${esc(ask)}</div><button class="btn sm" id="ivAsk" type="button">Copy</button></div></div>`}
+      <form id="ivForm" class="grid">
+        <label class="f wide">Send to<input id="ivTo" type="email" required value="${esc(found?.email || '')}" placeholder="name@example.com">${found ? `<span class="hint">${found.src}. Check it before you send.</span>` : ''}</label>
+        <label class="f wide">Title<input id="ivTitle" required value="${esc(`QuranScroll X ${first}`)}"></label>
+        <label class="f">Date<input id="ivDate" type="date" required value="${d ? `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}` : ''}"></label>
+        <label class="f">Time (your time)<input id="ivTime" type="time" required value="${d ? `${p2(d.getHours())}:${p2(d.getMinutes())}` : ''}"></label>
+        <label class="f">Length<select id="ivLen"><option value="15">15 minutes</option><option value="30" selected>30 minutes</option><option value="60">1 hour</option></select></label>
+        <label class="f">Also invite<span class="checks"><label class="row" style="gap:8px"><input type="checkbox" id="ivBasim" checked> Basim</label></span></label>
+        <label class="f wide">Message<textarea id="ivMsg" style="min-height:130px">${esc(`Salam ${first},\n\nLooking forward to talking about working together on QuranScroll. The Google Meet link is in this invite. If the time stops working for you, just reply and we will move it.\n\nJazakAllahu khayran,\nHadi`)}</textarea></label>
+        <div class="wide"><button class="btn gold big full">Send invite</button><p class="small muted" style="margin:10px 0 0;text-align:center">Goes out from the QuranScroll calendar with a Google Meet link. Nothing is sent until you press this.</p></div></form>`);
+    m.querySelector('#ivAsk')?.addEventListener('click', () => navigator.clipboard.writeText(ask).then(() => toast('Copied'), () => toast('Couldn’t copy. Select the text instead', true)));
+    m.querySelector('#ivForm').addEventListener('submit', async (e) => { e.preventDefault(); const to = $('ivTo').value.trim(); const btn = e.submitter; if (btn) btn.disabled = true; try { await api('invite_send', { id: c.id, to, title: $('ivTitle').value.trim(), at: new Date(`${$('ivDate').value}T${$('ivTime').value}`).toISOString(), minutes: Number($('ivLen').value), include_basim: $('ivBasim').checked, message: $('ivMsg').value }); } catch { if (btn) btn.disabled = false; return; } closeModal(); phase = 'meeting'; toast(`Invite sent to ${to}`); await load(true); });
   }
 
   async function setStage(c, stage) {
@@ -840,7 +893,7 @@
       const x = read(); delete x.created_at; delete x.updated_at; delete x.activated_at;
       try { const row = await api('deal_save', { deal: x, call_id: callId }); d.id = row.id; return row; } catch { return null; }
     };
-    const after = async () => { if (['dmed', 'replied', 'group_chat', 'call_booked'].includes(c.stage)) await api('stage_set', { id: c.id, stage: 'terms_agreed' }).catch(() => {}); await load(true); };
+    const after = async () => { if (['dmed', 'replied', 'email_sent', 'email_replied', 'call_booked'].includes(c.stage)) await api('stage_set', { id: c.id, stage: read().structure === 'retainer' ? 'long_term' : 'trial_live' }).catch(() => {}); await load(true); };
     m.querySelector('#dlSave').addEventListener('click', async () => { if (await save()) { closeModal(); toast('Deal saved'); await after(); } });
     m.querySelector('#dlNext').addEventListener('click', async () => { const row = await save(); if (row) { await after(); contractPreview(row.id); } });
     m.querySelector('#dlDelete')?.addEventListener('click', async () => { if (!confirm('Delete this deal, with its posts, payments and contracts?')) return; await api('deal_delete', { id: d.id }); closeModal(); load(true); });

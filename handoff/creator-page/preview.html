@@ -1,0 +1,1041 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#06342A">
+<title>Creator partnerships preview</title>
+<meta name="claude:search" content="Clickable preview of a creator pipeline page. Creators arrive from Instagram DMs, move through DM, meeting, trial and monthly stages, and show average views and prices. Dark green glass look, sample data only.">
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+  /* Emerald Glass (design/STYLE-emerald-glass.md): frosted glass and soft gold light on a deep emerald field, lit from above. */
+  :root {
+    --fieldTop: #0B4A39; --fieldMid: #06342A; --fieldBottom: #02201A; --bloom: 120, 222, 178;
+    --fill: rgba(255,255,255,.08); --fillStrong: rgba(255,255,255,.13); --border: rgba(255,255,255,.14); --rim: rgba(255,255,255,.32);
+    --ink: #F4FBF8; --ink2: #CFE3DA; --ink3: #8DB3A4;
+    --goldTop: #FBE3A0; --gold: #F0CD7C; --goldBottom: #D9A647; --goldInk: #1F1606;
+    --good: #86E3BA; --warn: #FF9F8A; --goodBg: rgba(134,227,186,.14); --warnBg: rgba(255,159,138,.15); --goldBg: rgba(240,205,124,.15);
+    --display: "Cormorant Garamond", Georgia, serif;
+    --body: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; background: var(--fieldBottom); }
+  body { margin: 0; min-height: 100vh; color: var(--ink); font: 15px/1.5 var(--body);
+    background: radial-gradient(ellipse 90% 460px at 50% -60px, rgba(var(--bloom), .30), rgba(var(--bloom), .06) 55%, transparent 75%),
+                linear-gradient(180deg, var(--fieldTop) 0%, var(--fieldMid) 38%, var(--fieldBottom) 100%) fixed; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  a { color: inherit; }
+  .num { font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px 80px; }
+
+  /* glass */
+  .glass { background: var(--fill); border: 1px solid var(--border); border-top-color: var(--rim); border-radius: 24px;
+    backdrop-filter: blur(22px) saturate(1.2); -webkit-backdrop-filter: blur(22px) saturate(1.2); box-shadow: 0 12px 36px rgba(0,0,0,.22); }
+  .card { padding: 20px; }
+  .card + .card, .stack > * + * { margin-top: 14px; }
+  .inset { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09); border-radius: 16px; padding: 14px 16px; }
+  .eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin: 0 0 4px; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: .005em; }
+  h1 { font-size: 34px; line-height: 1.05; }
+  h2 { font-size: 26px; line-height: 1.1; }
+  h3 { font-size: 21px; line-height: 1.15; }
+  .muted { color: var(--ink3); }
+  .small { font-size: 13px; }
+  .sub { color: var(--ink2); font-size: 14px; margin: 4px 0 0; }
+
+  /* buttons */
+  .btn { height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border); border-top-color: var(--rim); background: var(--fillStrong); cursor: pointer; font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; white-space: nowrap; transition: transform .08s, background .15s; }
+  .btn:hover { background: rgba(255,255,255,.18); }
+  .btn:active { transform: scale(.97); }
+  .btn.gold { background: linear-gradient(180deg, var(--goldTop), var(--gold) 45%, var(--goldBottom)); color: var(--goldInk); border: 0; box-shadow: 0 6px 22px rgba(255,205,110,.28), inset 0 1px 0 rgba(255,255,255,.65); }
+  .btn.gold:hover { filter: brightness(1.04); }
+  .btn.big { height: 50px; font-size: 16px; padding: 0 22px; }
+  .btn.full { width: 100%; }
+  .btn.sm { height: 32px; padding: 0 12px; font-size: 13px; }
+  .btn.ghost { background: transparent; border-color: transparent; color: var(--ink2); }
+  .btn.ghost:hover { background: var(--fill); }
+  .btn.danger { color: var(--warn); }
+  .btn:disabled { opacity: .45; cursor: default; transform: none; }
+  .link { border: 0; background: none; padding: 0; color: var(--gold); font-weight: 600; cursor: pointer; font-size: 13.5px; }
+  .icon { width: 40px; height: 40px; padding: 0; }
+
+  .chip { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--fill); color: var(--ink2); white-space: nowrap; }
+  .chip.good { background: var(--goodBg); color: var(--good); }
+  .chip.warn { background: var(--warnBg); color: var(--warn); }
+  .chip.gold { background: var(--goldBg); color: var(--gold); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+  /* header + nav */
+  header { display: flex; align-items: center; gap: 12px; padding: 22px 0 16px; }
+  .mark { width: 42px; height: 42px; border-radius: 12px; flex: none; display: grid; place-items: center; background: linear-gradient(180deg, #269470, #024036); border: 1px solid var(--rim); }
+  header .t { flex: 1; min-width: 0; }
+  header .t small { display: block; color: var(--ink3); font-size: 12.5px; }
+  header .t b { font: 600 22px/1.1 var(--display); }
+  nav.tabs { display: flex; gap: 4px; padding: 5px; border-radius: 999px; margin-bottom: 22px; overflow-x: auto; }
+  nav.tabs button { flex: 1; height: 40px; border: 0; border-radius: 999px; background: none; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--ink2); white-space: nowrap; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  nav.tabs button[aria-selected="true"] { background: var(--fillStrong); color: var(--gold); box-shadow: inset 0 1px 0 var(--rim); }
+  nav.tabs .n { min-width: 18px; height: 18px; border-radius: 9px; font-size: 11px; display: inline-grid; place-items: center; padding: 0 5px; background: var(--warn); color: #2A0D07; }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .stat { padding: 16px 18px; border-radius: 20px; }
+  .stat .k { font-size: 12.5px; color: var(--ink2); }
+  .stat .v { font: 700 28px/1.15 var(--body); letter-spacing: -.01em; margin-top: 4px; }
+  .stat .s { font-size: 12px; color: var(--ink3); margin-top: 2px; }
+  @media (max-width: 720px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .item { padding: 12px; gap: 10px; } .card { padding: 16px; } }
+
+  /* rows */
+  .list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 14px; }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .row.wrap-ok { flex-wrap: wrap; }
+  .grow { flex: 1; min-width: 0; }
+  .item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); }
+  .item.click { cursor: pointer; transition: background .15s; }
+  .item.click:hover { background: rgba(255,255,255,.09); }
+  .item .ttl { font-weight: 600; }
+  .item .meta { color: var(--ink3); font-size: 13px; overflow-wrap: anywhere; }
+  .ava { width: 42px; height: 42px; border-radius: 50%; flex: none; display: grid; place-items: center; font: 700 17px/1 var(--display); color: var(--gold); background: radial-gradient(circle at 50% 20%, rgba(255,255,255,.22), rgba(255,255,255,.06)); border: 1px solid var(--rim); }
+  .todo-ic { width: 36px; height: 36px; border-radius: 12px; flex: none; display: grid; place-items: center; background: var(--fill); }
+  .todo-ic.warn { background: var(--warnBg); color: var(--warn); } .todo-ic.gold { background: var(--goldBg); color: var(--gold); } .todo-ic.good { background: var(--goodBg); color: var(--good); }
+  .empty { text-align: center; padding: 26px 10px; color: var(--ink2); }
+  .empty .big { font: 600 22px/1.2 var(--display); color: var(--ink); margin-bottom: 4px; }
+
+  /* phase filter */
+  .phases { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin: 4px 0 4px; }
+  .phase { flex: none; border-radius: 16px; padding: 10px 14px; cursor: pointer; text-align: left; border: 1px solid var(--border); background: var(--fill); min-width: 118px; }
+  .phase b { display: block; font-size: 22px; line-height: 1.1; }
+  .phase span { font-size: 12.5px; color: var(--ink2); font-weight: 600; }
+  .phase[aria-pressed="true"] { background: var(--fillStrong); border-color: var(--gold); box-shadow: inset 0 1px 0 var(--rim); }
+  .phase[aria-pressed="true"] span { color: var(--gold); }
+  .search { height: 42px; border-radius: 999px; border: 1px solid var(--border); background: rgba(0,0,0,.18); padding: 0 16px; min-width: 0; flex: 1; color: var(--ink); }
+  .search::placeholder { color: var(--ink3); }
+
+  /* forms */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px 14px; }
+  label.f { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--ink2); font-weight: 600; }
+  label.f.wide, .wide { grid-column: 1 / -1; }
+  .in, label.f input, label.f select, label.f textarea { height: 44px; border: 1px solid rgba(255,255,255,.16); border-radius: 12px; padding: 0 12px; background: rgba(0,0,0,.2); font-weight: 400; font-size: 15px; color: var(--ink); width: 100%; }
+  label.f textarea { height: auto; min-height: 84px; padding: 10px 12px; resize: vertical; }
+  .in:focus, label.f input:focus, label.f select:focus, label.f textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(240,205,124,.15); }
+  input::placeholder, textarea::placeholder { color: rgba(207,227,218,.45); }
+  select option { background: #06342A; color: var(--ink); }
+  input[type=date] { color-scheme: dark; }
+  .hint { font-weight: 400; color: var(--ink3); font-size: 12px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 16px; background: rgba(0,0,0,.2); border: 1px solid rgba(255,255,255,.1); }
+  .seg button { border: 0; border-radius: 12px; background: none; cursor: pointer; padding: 10px 12px; text-align: left; color: var(--ink2); }
+  .seg button b { display: block; color: var(--ink); font-size: 15px; }
+  .seg button small { font-size: 12.5px; }
+  .seg button[aria-pressed="true"] { background: var(--fillStrong); box-shadow: inset 0 1px 0 var(--rim); }
+  .seg button[aria-pressed="true"] b { color: var(--gold); }
+  .checks { display: flex; gap: 16px; flex-wrap: wrap; font-weight: 400; color: var(--ink); align-items: center; min-height: 44px; }
+  .checks input { accent-color: var(--gold); width: 18px; height: 18px; }
+  details.more { border-top: 1px solid rgba(255,255,255,.1); padding-top: 12px; }
+  details.more summary { cursor: pointer; color: var(--gold); font-weight: 600; font-size: 14px; list-style: none; }
+  details.more summary::-webkit-details-marker { display: none; }
+  details.more summary::before { content: "+ "; }
+  details.more[open] summary::before { content: "− "; }
+
+  /* verdict */
+  .verdict { border-radius: 20px; padding: 16px 18px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; border: 1px solid var(--border); background: var(--fill); }
+  .verdict.good { background: var(--goodBg); border-color: rgba(134,227,186,.3); }
+  .verdict.ok { background: var(--goldBg); border-color: rgba(240,205,124,.35); }
+  .verdict.warn { background: var(--warnBg); border-color: rgba(255,159,138,.35); }
+  .verdict .big { font: 700 32px/1 var(--body); }
+  .verdict.good .big { color: var(--good); } .verdict.ok .big { color: var(--gold); } .verdict.warn .big { color: var(--warn); }
+  .verdict .lbl { font-size: 12px; color: var(--ink2); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px 16px; font-size: 14px; }
+  .facts > div > span:first-child { display: block; color: var(--ink3); font-size: 12px; }
+  .meter { position: relative; height: 8px; border-radius: 4px; opacity: .85; margin: 10px 0 4px; }
+  .meter i { position: absolute; top: -5px; width: 4px; height: 18px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 2px rgba(0,0,0,.3); transform: translateX(-50%); }
+  .meter-l { position: relative; height: 16px; font-size: 11.5px; color: var(--ink3); }
+  .meter-l span { position: absolute; transform: translateX(-50%); } .meter-l span:first-child { transform: none; }
+
+  /* sheet + modal */
+  .scrim { position: fixed; inset: 0; background: rgba(1,12,9,.55); z-index: 20; backdrop-filter: blur(2px); }
+  .sheet { position: fixed; top: 0; right: 0; bottom: 0; width: min(620px, 100%); z-index: 21; overflow-y: auto; background: linear-gradient(180deg, #0D4D3C, #052A22 50%, #021C17); border-left: 1px solid var(--rim); box-shadow: -20px 0 50px rgba(0,0,0,.35); }
+  .sheet .sh { padding: 20px 20px 12px; position: sticky; top: 0; z-index: 3; background: linear-gradient(180deg, #0D4D3C 70%, rgba(13,77,60,0)); }
+  .sheet .sb { padding: 4px 20px 48px; }
+  .modal { position: fixed; inset: 0; z-index: 31; display: grid; place-items: center; padding: 14px; pointer-events: none; }
+  .modal .box { pointer-events: auto; width: min(640px, 100%); max-height: calc(100vh - 28px); overflow-y: auto; border-radius: 28px; background: linear-gradient(180deg, #0F5040, #063328 55%, #03231C); border: 1px solid var(--rim); box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+  .modal .box.wide { width: min(820px, 100%); }
+  .modal .mh { position: sticky; top: 0; z-index: 2; padding: 18px 20px 10px; display: flex; align-items: center; gap: 10px; background: linear-gradient(180deg, #0F5040 75%, rgba(15,80,64,0)); }
+  .modal .mh h3 { flex: 1; }
+  .modal .mb { padding: 6px 20px 24px; display: grid; gap: 16px; }
+  .scrim.m { z-index: 30; }
+
+  /* stepper */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 14px 0 4px; }
+  .steps div { text-align: center; font-size: 11.5px; font-weight: 600; color: var(--ink3); }
+  .steps div::before { content: ""; display: block; height: 5px; border-radius: 3px; background: rgba(255,255,255,.12); margin-bottom: 6px; }
+  .steps div.done { color: var(--ink2); } .steps div.done::before { background: rgba(134,227,186,.6); }
+  .steps div.on { color: var(--gold); } .steps div.on::before { background: linear-gradient(90deg, var(--goldTop), var(--goldBottom)); box-shadow: 0 0 12px rgba(255,205,110,.5); }
+
+  .next { border-radius: 22px; padding: 18px; background: linear-gradient(180deg, rgba(240,205,124,.13), rgba(240,205,124,.04)); border: 1px solid rgba(240,205,124,.3); }
+  .next h3 { margin: 2px 0 4px; }
+
+  .post { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,.08); }
+  .post:first-child { border-top: 0; }
+  .tick { width: 28px; height: 28px; border-radius: 50%; flex: none; cursor: pointer; border: 1.5px solid rgba(255,255,255,.35); background: none; display: grid; place-items: center; color: transparent; }
+  .tick.on { background: linear-gradient(180deg, var(--goldTop), var(--goldBottom)); border-color: transparent; color: var(--goldInk); }
+  .tick.late { border-color: var(--warn); }
+  .views { width: 92px; height: 34px; text-align: right; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(0,0,0,.2); padding: 0 8px; color: var(--ink); }
+
+  .timeline { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 10px; }
+  .timeline li { font-size: 14px; padding-left: 14px; border-left: 2px solid rgba(255,255,255,.14); }
+  .timeline .t { color: var(--ink3); font-size: 12px; }
+
+  .paper { background: #FFFDF8; color: #1a1a1a; border-radius: 16px; padding: 26px 30px; font: 14.5px/1.65 Georgia, serif; }
+  .paper h1 { font: 700 20px/1.3 Georgia, serif; text-transform: uppercase; letter-spacing: .02em; }
+  .paper h2 { font: 700 15px/1.3 Georgia, serif; margin-top: 20px; } .paper h3 { font: 700 14px/1.3 Georgia, serif; margin: 12px 0 4px; }
+  .paper .sigs { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; } .paper .lbl { font-weight: 700; text-transform: uppercase; font-size: 12px; }
+  @media (max-width: 600px) { .paper { padding: 18px; } .paper .sigs { grid-template-columns: 1fr; } h1 { font-size: 30px; } }
+
+  .lock { max-width: 400px; margin: 16vh auto 0; text-align: center; padding: 30px 26px; }
+  .lock .mark { width: 64px; height: 64px; border-radius: 18px; margin: 0 auto 16px; }
+  .lock .in { margin: 18px 0 12px; text-align: center; }
+  .err { color: var(--warn); font-size: 13.5px; min-height: 20px; margin: 8px 0 0; }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 60; padding: 11px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; background: rgba(6,52,42,.92); border: 1px solid var(--rim); backdrop-filter: blur(16px); box-shadow: 0 10px 30px rgba(0,0,0,.35); max-width: calc(100% - 32px); }
+  .toast.bad { color: var(--warn); }
+  @media print { body { background: #fff; } body * { visibility: hidden; } .paper, .paper * { visibility: visible; } .paper { position: absolute; inset: 0; } }
+  .chat { display: grid; gap: 8px; margin-top: 8px; }
+  .chat div { max-width: 82%; padding: 9px 13px; border-radius: 16px; font-size: 14px; background: rgba(255,255,255,.09); justify-self: start; }
+  .chat .us { justify-self: end; background: var(--goldBg); }
+  .item .last { color: var(--ink3); font-style: italic; }
+  .demo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; margin: 16px 0 0; border-radius: 18px; }
+  @media (max-width: 560px) { .item.click.glass { flex-wrap: wrap; } .item.click.glass > .grow { flex: 1 0 calc(100% - 60px); } .item.click.glass > .grow .row { flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+
+<div id="lock" class="lock glass" hidden>
+  <div class="mark"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M15.5 3.5a8.5 8.5 0 1 0 5 15.4A7 7 0 0 1 15.5 3.5z" fill="rgba(255,255,255,.92)"/><circle cx="17.5" cy="8" r="1.6" fill="#F0CD7C"/></svg></div>
+  <p class="eyebrow">Quran Scroll</p>
+  <h1>Creators</h1>
+  <p class="sub">Paste your admin or outreach token. It stays on this device.</p>
+  <form id="lockForm"><input id="tokenIn" class="in" type="password" autocomplete="current-password" placeholder="Token" aria-label="Token" required><button class="btn gold big full">Open</button></form>
+  <p class="err" id="lockErr"></p>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <div class="glass demo"><span class="grow small">Preview with made-up people. Nothing here is saved.</span><button class="btn sm gold" id="demoBtn" type="button"></button></div>
+  <header>
+    <div class="mark"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15.5 3.5a8.5 8.5 0 1 0 5 15.4A7 7 0 0 1 15.5 3.5z" fill="rgba(255,255,255,.92)"/><circle cx="17.5" cy="8" r="1.6" fill="#F0CD7C"/></svg></div>
+    <div class="t"><small id="who"></small><b>Creator partnerships</b></div>
+    <button class="btn icon ghost" id="refresh" type="button" title="Refresh" aria-label="Refresh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg></button>
+    <button class="btn icon ghost" id="gear" type="button" title="Settings" aria-label="Settings" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <button class="btn sm ghost" id="logout" type="button">Lock</button>
+  </header>
+  <nav class="tabs glass" id="tabs" role="tablist"></nav>
+  <main id="view"></main>
+</div>
+
+<div id="layer"></div>
+<div id="toastHost"></div>
+
+<script>
+(() => {
+  const KEY = 'qs-admin-token';
+  const SIGN_URL = 'https://quranscrollapp.com/sign/?t=';
+
+  const STAGES = [
+    ['dmed', 'DM sent'], ['replied', 'DM received'], ['email_sent', 'Email sent'], ['email_replied', 'Email reply received'], ['call_booked', 'Meeting scheduled'],
+    ['trial_live', 'Trial reel'], ['trial_review', 'Decide'], ['long_term', 'Monthly'], ['ghosted', 'Ghosted'],
+  ];
+  const STAGE = Object.fromEntries(STAGES);
+  const OUTREACH = ['dmed', 'replied', 'group_chat', 'call_booked', 'ghosted', 'dropped'];
+  const PHASES = [
+    { key: 'dms', label: 'DMs', stages: ['dmed', 'replied'] },
+    { key: 'emails', label: 'Emails', stages: ['email_sent', 'email_replied'] },
+    { key: 'meeting', label: 'Meeting', stages: ['call_booked'] },
+    { key: 'trial', label: 'Trial', stages: ['trial_live', 'trial_review'] },
+    { key: 'monthly', label: 'Monthly', stages: ['long_term'] },
+    { key: 'closed', label: 'Ghosted', stages: ['ghosted'] },
+  ];
+  const phaseOf = (stage) => PHASES.find((p) => p.stages.includes(stage))?.key ?? 'dms';
+  const PLATFORMS = [['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['youtube', 'YouTube Shorts']];
+  const POST_STATUS = [['scheduled', 'Not posted'], ['draft_submitted', 'Draft sent to us'], ['approved', 'Draft approved'], ['posted', 'Posted'], ['missed', 'Missed']];
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: (k) => { try { localStorage.removeItem(k); } catch {} } };
+  const n = (v) => (v === null || v === undefined || v === '' ? 0 : Number(v));
+  const fmt = (v) => n(v).toLocaleString('en-US');
+  const short = (v) => { v = n(v); return v >= 1e6 ? (v / 1e6).toFixed(v >= 1e7 ? 0 : 1) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(v >= 1e4 ? 0 : 1) + 'K' : String(v); };
+  const usd = (v, dp) => '$' + n(v).toLocaleString('en-US', { minimumFractionDigits: dp ?? (n(v) % 1 ? 2 : 0), maximumFractionDigits: 2 });
+  const today = () => new Date().toLocaleDateString('en-CA');
+  const plusDays = (k) => new Date(Date.now() + k * 864e5).toLocaleDateString('en-CA');
+  const dshort = (s) => s ? new Date(String(s).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+  const when = (s) => { if (!s) return ''; const d = String(s).slice(0, 10), t = today(); if (d === t) return 'today'; if (d === plusDays(1)) return 'tomorrow'; if (d === plusDays(-1)) return 'yesterday'; return dshort(d); };
+  const ago = (s) => { const d = Math.floor((Date.now() - new Date(s)) / 864e5); return d < 1 ? 'today' : d === 1 ? '1 day' : d + ' days'; };
+  const handleOf = (c) => c.handle || c.ig_handle || c.tiktok_handle || c.yt_handle || '';
+  const at = (h) => h ? '@' + String(h).replace(/^@/, '') : '';
+  const initials = (name) => String(name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  const I = {
+    alert: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>',
+    money: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 2 2.6 4.5 3 4.5 1.3 4.5 3-2 3-4.5 3-4.5-1.3-4.5-3"/></svg>',
+    phone: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 18v.5M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg>',
+    pen: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+    chat: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/></svg>',
+    eye: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    star: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/></svg>',
+  };
+
+  let token = 'preview';
+  let S = null;
+  let tab = 'creators';
+  let phase = 'dms';
+  let query = '';
+  let openId = null;
+
+  function toast(msg, bad) {
+    const el = document.createElement('div'); el.className = 'toast' + (bad ? ' bad' : ''); el.textContent = msg;
+    $('toastHost').replaceChildren(el); setTimeout(() => el.remove(), bad ? 5000 : 2600);
+  }
+  const isAdmin = () => S?.role === 'admin';
+
+  // ---------- money math (mirrors the edge function) ----------
+  const postCount = (d) => d.structure === 'retainer' ? Math.round(n(d.posts_per_week) * n(d.months || 1) * 52 / 12) : n(d.videos);
+  const dealValue = (d) => d.structure === 'retainer' ? n(d.retainer_monthly) * n(d.months || 1) : n(d.videos) * n(d.price_per_video);
+  const bonusMax = (d) => !(d.bonus_views && d.bonus_amount) ? 0 : d.bonus_scope === 'total' ? n(d.bonus_amount) : n(d.bonus_amount) * postCount(d);
+  const expCPM = (d, avg) => { const v = postCount(d) * n(d.expected_views_per_post || avg); return v ? dealValue(d) / v * 1000 : null; };
+  const targets = () => S?.settings?.cpm ?? { ideal: 1, normal: 2, max: 3 };
+  function cpmTone(cpm) {
+    const t = targets();
+    if (cpm == null || !isFinite(cpm)) return ['', 'No data yet'];
+    if (cpm <= t.ideal) return ['good', 'Great price'];
+    if (cpm <= t.normal) return ['good', 'Good price'];
+    if (cpm <= t.max) return ['ok', 'Pricey, only if worth it'];
+    return ['warn', 'Too expensive'];
+  }
+  const cpmChip = (cpm, pre = '') => { if (cpm == null || !isFinite(cpm)) return ''; const [c] = cpmTone(cpm); return `<span class="chip ${c === 'ok' ? 'gold' : c}">${pre}${usd(cpm, 2)} CPM</span>`; };
+  const meter = (cpm) => { const t = targets(); const max = t.max * 1.5; const pc = (x) => Math.min(100, Math.max(0, x / max * 100)); const a = pc(t.normal), b = pc(t.max); return `<div class="meter" style="background:linear-gradient(90deg, var(--good) 0 ${a}%, var(--gold) ${a}% ${b}%, var(--warn) ${b}% 100%)"><i style="left:${pc(cpm ?? 0)}%"></i></div><div class="meter-l"><span style="left:0">$0</span><span style="left:${a}%">$${t.normal}</span><span style="left:${b}%">$${t.max}</span></div>`; };
+
+  function stats(id) {
+    const deals = (S.deals || []).filter((d) => d.creator_id === id && d.status !== 'cancelled');
+    const posts = (S.posts || []).filter((p) => p.creator_id === id);
+    const pays = (S.payments || []).filter((p) => p.creator_id === id);
+    const posted = posts.filter((p) => p.status === 'posted');
+    const views = posted.reduce((a, p) => a + n(p.views), 0);
+    const paid = pays.filter((p) => p.paid_at).reduce((a, p) => a + n(p.amount), 0);
+    const owed = pays.filter((p) => !p.paid_at).reduce((a, p) => a + n(p.amount), 0);
+    const value = deals.filter((d) => d.status !== 'draft').reduce((a, d) => a + dealValue(d), 0);
+    const late = posts.filter((p) => p.status !== 'posted' && p.status !== 'missed' && p.due_date && p.due_date < today());
+    const nextPost = posts.filter((p) => p.status !== 'posted' && p.status !== 'missed' && p.due_date >= today()).sort((a, b) => a.due_date.localeCompare(b.due_date))[0];
+    const deal = deals.at(-1);
+    const contract = deal ? (S.contracts || []).filter((k) => k.deal_id === deal.id && k.status !== 'void').at(-1) : null;
+    return { deals, deal, contract, posts, pays, posted, views, paid, owed, value, late, nextPost, realCPM: views ? (paid || value) / views * 1000 : null };
+  }
+
+  // What this creator needs next, in plain words.
+  function nextFor(c) {
+    const st = isAdmin() ? stats(c.id) : null;
+    const first = (c.meeting_at && c.stage === 'call_booked') ? new Date(c.meeting_at).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '';
+    switch (c.stage) {
+      case 'dmed': return { t: 'Waiting for them to reply' };
+      case 'replied': return { t: 'Talking in DMs. Moves on its own once you agree on a time', move: ['call_booked', 'Meeting is scheduled'] };
+      case 'email_sent': return { t: `Emailed ${when(c.stage_changed_at)}. Waiting for a reply` };
+      case 'email_replied': return { t: 'Talking by email. Moves on its own once you agree on a time', move: ['call_booked', 'Meeting is scheduled'] };
+      case 'call_booked': return { t: first ? `Meeting ${first}. Add the price after` : 'Add the price you agreed on', admin: 'price' };
+      case 'trial_live':
+        if (st?.late.length) return { t: 'The trial reel is late', tone: 'warn', move: ['trial_review', 'Trial reel is posted'] };
+        return { t: st?.nextPost ? `Trial reel due ${when(st.nextPost.due_date)}` : 'Waiting for the trial reel', move: ['trial_review', 'Trial reel is posted'] };
+      case 'trial_review': return { t: 'Trial is done. Do we want them?', admin: 'decide' };
+      case 'long_term': return st?.late.length ? { t: `${st.late.length} late post${st.late.length > 1 ? 's' : ''}`, tone: 'warn' } : { t: st?.nextPost ? `Next post due ${when(st.nextPost.due_date)}` : 'Posting monthly' };
+      default: return { t: STAGE[c.stage] };
+    }
+  }
+
+  // ---------- shell ----------
+  function showLock(msg) { $('app').hidden = true; $('lock').hidden = false; $('lockErr').textContent = msg || ''; $('tokenIn').value = ''; $('tokenIn').focus(); }
+  $('lockForm').addEventListener('submit', (e) => { e.preventDefault(); token = $('tokenIn').value.trim(); store.set(KEY, token); load(); });
+  $('logout').addEventListener('click', () => { store.del(KEY); token = null; S = null; closeAll(); showLock(); });
+  $('refresh').addEventListener('click', async () => { await load(true); toast('Up to date'); });
+  $('gear').addEventListener('click', () => { tab = 'settings'; renderTabs(); render(); });
+
+  async function load(keepOpen) {
+    if (!token) return showLock();
+    try { S = await api('load'); } catch { return; }
+    $('lock').hidden = true; $('app').hidden = false;
+    const h = new Date().getHours();
+    $('who').textContent = `${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'} · ${S.role === 'admin' ? 'Admin' : S.actor}`;
+    $('gear').hidden = !isAdmin();
+    if (!isAdmin() && (tab === 'today' || tab === 'money' || tab === 'settings')) tab = 'creators';
+    renderTabs(); render();
+    if (keepOpen && openId && S.creators.some((c) => c.id === openId)) openCreator(openId);
+  }
+
+  function todos() {
+    if (!isAdmin()) return [];
+    const out = [];
+    const t = today();
+    for (const u of S.unsure || []) out.push({ tone: '', ic: I.chat, title: `Is @${u.handle} a creator?`, sub: `“${u.text}” · ${u.why}`, act: `<span class="row" style="gap:6px"><button class="btn sm gold" data-sort="${u.id}" data-yes="1">Yes</button><button class="btn sm" data-sort="${u.id}">No</button></span>` });
+    for (const x of S.calls || []) {
+      if (x.status === 'new') out.push({ tone: 'gold', ic: I.chat, title: `New call to sort: “${x.title || 'Untitled'}”`, sub: 'Pick which creator it was with', act: `<button class="btn sm" data-call-assign-open="${x.id}">Choose creator</button>` });
+      else if (x.status === 'matched' && x.extracted) { const c = S.creators.find((y) => y.id === x.creator_id); if (c) out.push({ tone: 'gold', ic: I.chat, title: `Deal terms ready for ${c.name}`, sub: x.extracted.summary || 'From the call', act: `<button class="btn sm gold" data-call-deal="${x.id}">Review</button>` }); }
+    }
+    for (const c of S.creators) {
+      const st = stats(c.id);
+      if (st.late.length) out.push({ tone: 'warn', ic: I.alert, title: `${c.name} has ${st.late.length} late post${st.late.length > 1 ? 's' : ''}`, sub: `Was due ${when(st.late[0].due_date)}. Message them in the group`, open: c.id });
+      if (st.contract?.status === 'sent' && Date.now() - new Date(st.contract.created_at) > 2 * 864e5) out.push({ tone: '', ic: I.pen, title: `${c.name} hasn’t signed yet`, sub: st.contract.viewed_at ? 'They opened it' : 'They haven’t opened it', act: `<button class="btn sm" data-copy="${SIGN_URL + st.contract.sign_token}">Copy link</button>` });
+      if (c.stage === 'trial_review') out.push({ tone: 'gold', ic: I.star, title: `Do we want ${c.name}?`, sub: st.realCPM != null ? `Real CPM ${usd(st.realCPM, 2)} on ${short(st.views)} views` : 'Add their views first', open: c.id });
+      if (c.next_step_at && c.next_step_at <= t && !['dropped', 'ghosted'].includes(c.stage)) out.push({ tone: '', ic: I.chat, title: `Follow up with ${c.name}`, sub: c.next_step || 'Reminder', open: c.id });
+      for (const p of st.posted) if (p.views == null && p.posted_at && p.posted_at <= plusDays(-5)) out.push({ tone: '', ic: I.eye, title: `Add views for ${c.name}’s post`, sub: `Posted ${when(p.posted_at)}`, act: `<input class="views" type="number" min="0" placeholder="Views" data-post-views="${p.id}">` });
+    }
+    for (const p of S.payments || []) {
+      if (p.paid_at || !p.due_date || p.due_date > plusDays(7)) continue;
+      const c = S.creators.find((y) => y.id === p.creator_id);
+      out.push({ tone: p.due_date < t ? 'warn' : 'good', ic: I.money, title: `Pay ${c?.name ?? '?'} ${usd(p.amount, 2)}`, sub: `${p.label || 'Payment'} · ${p.due_date < t ? 'overdue since' : 'due'} ${when(p.due_date)}${c?.payment_method ? ` · ${c.payment_method} ${c.payment_handle || ''}` : ''}${p.due_condition ? ` · once ${p.due_condition.toLowerCase()}` : ''}`, act: `<button class="btn sm" data-pay-mark="${p.id}">Mark paid</button>` });
+    }
+    return out;
+  }
+
+  function renderTabs() {
+    const nTodo = isAdmin() ? todos().length : 0;
+    const tabs = isAdmin() ? [['today', 'Today', nTodo], ['creators', 'Creators'], ['money', 'Money'], ['calc', 'Calculator']] : [['creators', 'Creators'], ['calc', 'Calculator']];
+    $('tabs').innerHTML = tabs.map(([k, l, c]) => `<button role="tab" data-tab="${k}" aria-selected="${k === tab}">${l}${c ? `<span class="n">${c}</span>` : ''}</button>`).join('');
+  }
+  $('tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (!b) return; tab = b.dataset.tab; renderTabs(); render(); });
+  function render() {
+    const v = $('view');
+    ({ today: renderToday, creators: renderCreators, money: renderMoney, calc: renderCalc, settings: renderSettings })[tab](v);
+    wire(v);
+  }
+
+  // ---------- TODAY ----------
+  function renderToday(v) {
+    const t = today(), month = t.slice(0, 7);
+    const paid = S.payments.filter((p) => p.paid_at), unpaid = S.payments.filter((p) => !p.paid_at);
+    const sum = (a) => a.reduce((x, p) => x + n(p.amount), 0);
+    const liveN = S.creators.filter((c) => ['trial', 'monthly'].includes(phaseOf(c.stage))).length;
+    const { cpm, views } = blended();
+    const [tone] = cpmTone(cpm);
+    const list = todos();
+    const week = S.posts.filter((p) => p.status !== 'posted' && p.status !== 'missed' && p.due_date >= t && p.due_date <= plusDays(7)).sort((a, b) => a.due_date.localeCompare(b.due_date));
+    const setupMissing = !S.settings.company?.signatory_name || !S.settings.company?.notice_email;
+    v.innerHTML = `
+      ${setupMissing || !S.granola_connected ? `<div class="glass card" style="margin-bottom:14px"><p class="eyebrow">Finish setup</p><div class="row wrap-ok"><div class="grow sub" style="margin:0">${setupMissing ? 'Add your name and notice email so contracts can be sent.' : ''} ${!S.granola_connected ? 'Connect Granola so calls come in on their own.' : ''}</div><button class="btn sm" data-goto="settings">Open settings</button></div></div>` : ''}
+      <div class="stats">
+        <div class="glass stat"><div class="k">Spent this month</div><div class="v num">${usd(sum(paid.filter((p) => String(p.paid_at).startsWith(month))))}</div><div class="s">${usd(sum(paid))} all time</div></div>
+        <div class="glass stat"><div class="k">Still to pay</div><div class="v num">${usd(sum(unpaid))}</div><div class="s">across signed deals</div></div>
+        <div class="glass stat"><div class="k">Creators live</div><div class="v num">${liveN}</div><div class="s">${S.creators.filter((c) => ['dms', 'emails', 'meeting'].includes(phaseOf(c.stage))).length} in the pipeline</div></div>
+        <div class="glass stat"><div class="k">Average CPM</div><div class="v num" style="color:var(--${tone === 'warn' ? 'warn' : tone === 'ok' ? 'gold' : 'good'})">${cpm != null ? usd(cpm, 2) : '—'}</div><div class="s">${views ? short(views) + ' views so far' : 'after posts get views'}</div></div>
+      </div>
+      <div class="glass card"><p class="eyebrow">Needs you</p><h2>${list.length ? `${list.length} thing${list.length > 1 ? 's' : ''} to do` : 'All caught up'}</h2>
+        ${list.length ? `<div class="list">${list.map((x) => `<div class="item${x.open ? ' click' : ''}" ${x.open ? `data-open="${x.open}"` : ''}><div class="todo-ic ${x.tone}">${x.ic}</div><div class="grow"><div class="ttl">${esc(x.title)}</div><div class="meta">${esc(x.sub)}</div></div>${x.act || (x.open ? '<span class="muted">›</span>' : '')}</div>`).join('')}</div>` : `<p class="sub">Nothing late, nothing due. New calls, payments and late posts show up here.</p>`}
+      </div>
+      <div class="glass card"><p class="eyebrow">Posting this week</p>
+        ${week.length ? `<div class="list">${week.map((p) => { const c = S.creators.find((x) => x.id === p.creator_id); return `<div class="item click" data-open="${p.creator_id}"><div class="ava">${esc(initials(c?.name))}</div><div class="grow"><div class="ttl">${esc(c?.name)}</div><div class="meta">${esc(p.platform || '')} · ${POST_STATUS.find(([k]) => k === p.status)?.[1]}</div></div><span class="chip ${p.due_date === t ? 'gold' : ''}">${when(p.due_date)}</span></div>`; }).join('')}</div>` : `<p class="sub">No posts due in the next 7 days.</p>`}
+      </div>`;
+  }
+  function blended() {
+    let spend = 0, views = 0;
+    for (const c of S.creators) { const s = stats(c.id); if (s.views) { spend += s.paid || s.value; views += s.views; } }
+    return { cpm: views ? spend / views * 1000 : null, views };
+  }
+
+  // ---------- CREATORS ----------
+  function renderCreators(v) {
+    const q = query.toLowerCase();
+    const admin = isAdmin();
+    const all = S.creators;
+    const match = (c) => !q || [c.name, c.handle, c.ig_handle, c.tiktok_handle, c.yt_handle, c.niche].some((x) => String(x || '').toLowerCase().includes(q));
+    const phases = admin ? PHASES : [PHASES[0], PHASES[1], { key: 'handed', label: 'With Basim' }, PHASES[4]];
+    const inPhase = (c, k) => k === 'handed' ? ['trial', 'monthly'].includes(phaseOf(c.stage)) : phaseOf(c.stage) === k;
+    if (!phases.some((p) => p.key === phase)) phase = phases[0].key;
+    const list = all.filter((c) => match(c) && (q ? true : inPhase(c, phase)));
+    v.innerHTML = `
+      <div class="row wrap-ok" style="margin-bottom:12px"><input class="search" id="q" type="search" placeholder="Search by name or @handle" value="${esc(query)}"><button class="btn gold" id="addCreator" type="button">+ Add creator</button></div>
+      ${q ? '' : `<div class="phases">${phases.map((p) => `<button class="phase" data-phase="${p.key}" aria-pressed="${p.key === phase}"><b class="num">${all.filter((c) => inPhase(c, p.key)).length}</b><span>${p.label}</span></button>`).join('')}</div>`}
+      <div class="list">${list.length ? list.map((c) => {
+        const nx = nextFor(c); const st = admin ? stats(c.id) : null;
+        return `<div class="item click glass" style="border-radius:20px" data-open="${c.id}"><div class="ava">${esc(initials(c.name))}</div>
+          <div class="grow"><div class="row" style="gap:8px"><span class="ttl">${esc(c.name)}</span><span class="meta">${esc(at(handleOf(c)))}</span></div>
+          <div class="meta" style="color:${nx.tone === 'warn' ? 'var(--warn)' : 'var(--ink2)'}">${esc(nx.t)}</div>${['dms', 'emails'].includes(phaseOf(c.stage)) && c.messages?.length ? `<div class="meta last">“${esc(c.messages.at(-1).text)}”</div>` : ''}</div>
+          <div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">${c.avg_views ? `<span class="chip">${short(c.avg_views)} avg views</span>` : c.views_auto ? '<span class="chip gold">Checking views…</span>' : ''}${st?.deal ? `<span class="chip">${usd(dealValue(st.deal))}</span>` : ''}<span class="chip ${['trial', 'monthly'].includes(phaseOf(c.stage)) ? 'good' : ''}">${STAGE[c.stage]}</span></div></div>`;
+      }).join('') : `<div class="glass empty"><div class="big">${q ? 'No one matches that' : { dms: 'No open DMs', emails: 'No open emails', meeting: 'No meetings scheduled', trial: 'No trials running', monthly: 'No monthly creators yet', closed: 'No one ghosted', handed: 'No one handed over yet' }[phase]}</div>${q ? '' : 'Creators move here as they progress.'}</div>`}</div>`;
+    const qi = $('q'); qi.addEventListener('input', () => { query = qi.value; const pos = qi.selectionStart; renderCreators(v); wire(v); $('q').focus(); $('q').setSelectionRange(pos, pos); });
+    $('addCreator').addEventListener('click', () => editCreator(null));
+    v.querySelectorAll('[data-phase]').forEach((b) => b.addEventListener('click', () => { phase = b.dataset.phase; renderCreators(v); wire(v); }));
+  }
+
+  // ---------- MONEY ----------
+  function renderMoney(v) {
+    const t = today(), month = t.slice(0, 7);
+    const paid = S.payments.filter((p) => p.paid_at), unpaid = S.payments.filter((p) => !p.paid_at);
+    const sum = (a) => a.reduce((x, p) => x + n(p.amount), 0);
+    const { cpm, views } = blended(); const [tone, label] = cpmTone(cpm);
+    const rows = S.creators.map((c) => ({ c, s: stats(c.id) })).filter((r) => r.s.deals.length || r.s.pays.length).sort((a, b) => (b.s.paid + b.s.owed) - (a.s.paid + a.s.owed));
+    const upcoming = unpaid.filter((p) => p.due_date).sort((a, b) => a.due_date.localeCompare(b.due_date)).slice(0, 12);
+    v.innerHTML = `
+      <div class="stats">
+        <div class="glass stat"><div class="k">Paid all time</div><div class="v num">${usd(sum(paid))}</div><div class="s">${paid.length} payment${paid.length === 1 ? '' : 's'}</div></div>
+        <div class="glass stat"><div class="k">Paid this month</div><div class="v num">${usd(sum(paid.filter((p) => String(p.paid_at).startsWith(month))))}</div><div class="s">${new Date().toLocaleDateString('en-US', { month: 'long' })}</div></div>
+        <div class="glass stat"><div class="k">Still to pay</div><div class="v num">${usd(sum(unpaid))}</div><div class="s">${usd(sum(unpaid.filter((p) => p.due_date && p.due_date <= plusDays(14))))} in the next 2 weeks</div></div>
+        <div class="glass stat"><div class="k">Average CPM</div><div class="v num">${cpm != null ? usd(cpm, 2) : '—'}</div><div class="s">${cpm != null ? label : 'needs view counts'}</div></div>
+      </div>
+      <div class="glass card"><p class="eyebrow">Coming up</p><h3>Payments to send</h3>
+        ${upcoming.length ? `<div class="list">${upcoming.map((p) => { const c = S.creators.find((x) => x.id === p.creator_id); const late = p.due_date < t; return `<div class="item"><div class="todo-ic ${late ? 'warn' : 'good'}">${I.money}</div><div class="grow"><div class="ttl">${usd(p.amount, 2)} to ${esc(c?.name)}</div><div class="meta">${esc(p.label || 'Payment')} · ${late ? 'overdue since' : 'due'} ${when(p.due_date)}${p.due_condition ? ' · once ' + esc(p.due_condition.toLowerCase()) : ''}</div></div><button class="btn sm" data-pay-mark="${p.id}">Mark paid</button></div>`; }).join('')}</div>` : '<p class="sub">Nothing to pay right now.</p>'}
+      </div>
+      <div class="glass card"><p class="eyebrow">Per creator</p><h3>Where the money went</h3><p class="sub">CPM = what we paid for every 1,000 views. Under ${usd(targets().normal)} is good. Over ${usd(targets().max)} is too much.</p>
+        ${rows.length ? `<div class="list">${rows.map(({ c, s }) => `<div class="item click" data-open="${c.id}"><div class="ava">${esc(initials(c.name))}</div><div class="grow"><div class="ttl">${esc(c.name)}</div><div class="meta">${usd(s.paid)} paid${s.owed ? ` · ${usd(s.owed)} to go` : ''} · ${s.posted.length}/${s.posts.length} posts · ${short(s.views)} views</div></div>${s.realCPM != null ? cpmChip(s.realCPM) : s.deal ? cpmChip(expCPM(s.deal, c.avg_views), 'est. ') : ''}</div>`).join('')}</div>` : '<p class="sub">No deals yet.</p>'}
+      </div>`;
+  }
+
+  // ---------- CALCULATOR ----------
+  function renderCalc(v) {
+    const t = targets();
+    v.innerHTML = `<div class="glass card"><p class="eyebrow">Offer calculator</p><h2>What should we pay?</h2>
+      <p class="sub">Enter their usual views. We aim for under ${usd(t.normal)} per 1,000 views, and never more than ${usd(t.max)}.</p>
+      <div class="grid" style="margin-top:18px">
+        <label class="f">Their usual views per video<input id="cAvg" type="number" min="0" inputmode="numeric" value="20000"><span class="hint">Use the typical video, not their best one</span></label>
+        <label class="f">How many videos<input id="cVids" type="number" min="1" value="3"></label>
+        <label class="f">Their price per video (optional)<input id="cAsk" type="number" min="0" placeholder="$"></label>
+      </div>
+      <div id="cOut" class="stack" style="margin-top:18px"></div></div>`;
+    const upd = () => {
+      const avg = n($('cAvg').value), vids = Math.max(1, n($('cVids').value)), ask = n($('cAsk').value);
+      const per = (r) => Math.round(avg / 1000 * r);
+      let html = `<div class="facts inset">
+        <div><span>Great (${usd(t.ideal)} CPM)</span><b>${usd(per(t.ideal))}</b> / video</div>
+        <div><span>Normal (${usd(t.normal)} CPM)</span><b>${usd(per(t.normal))}</b> / video</div>
+        <div><span>Most we pay (${usd(t.max)} CPM)</span><b>${usd(per(t.max))}</b> / video</div>
+        <div><span>Offer for ${vids} videos</span><b>${usd(per(t.ideal) * vids)}–${usd(per(t.normal) * vids)}</b></div></div>`;
+      if (ask && avg) {
+        const cpm = ask / avg * 1000; const [tone, label] = cpmTone(cpm);
+        html += `<div class="verdict ${tone}"><div><div class="lbl">Their ask</div><div class="big num">${usd(cpm, 2)}</div><div class="small">per 1,000 views</div></div><div class="grow"><b>${label}</b><div class="small" style="color:var(--ink2);margin-top:2px">${cpm > t.max ? `Counter at ${usd(per(t.max))} per video, or ask for at least ${fmt(Math.ceil(ask * vids / t.max * 1000))} views across the ${vids} videos.` : cpm > t.normal ? `Only if their audience is a great fit. ${usd(per(t.normal))} per video would be normal.` : 'Within budget. Go ahead.'}</div>${meter(cpm)}</div></div>`;
+      }
+      $('cOut').innerHTML = html;
+    };
+    v.querySelectorAll('input').forEach((i) => i.addEventListener('input', upd)); upd();
+  }
+
+  // ---------- SETTINGS ----------
+  function renderSettings(v) {
+    const co = S.settings.company || {}; const cpm = targets();
+    v.innerHTML = `
+      <div class="row" style="margin-bottom:14px"><button class="btn sm ghost" data-goto="today">‹ Back</button><h2>Settings</h2></div>
+      <div class="glass card"><p class="eyebrow">Contracts</p><h3>Who signs for Quran Scroll</h3><p class="sub">Shown on every contract. Needed before you can send one.</p>
+        <form id="sCo" class="grid" style="margin-top:14px">
+          <label class="f">Your name<input name="signatory_name" value="${esc(co.signatory_name)}" placeholder="Full name"></label>
+          <label class="f">Your title<input name="signatory_title" value="${esc(co.signatory_title)}"></label>
+          <label class="f">Email for notices<input name="notice_email" type="email" value="${esc(co.notice_email)}"></label>
+          <label class="f">Creative brief link (optional)<input name="brief_url" type="url" value="${esc(co.brief_url)}" placeholder="https://"></label>
+          <label class="f">Company<input name="legal_name" value="${esc(co.legal_name)}"></label>
+          <label class="f">Doing business as<input name="dba" value="${esc(co.dba)}"></label>
+          <div class="wide"><button class="btn gold">Save</button></div></form></div>
+      <div class="glass card"><p class="eyebrow">Instagram</p><h3>ManyChat</h3><p class="sub">Connected in this preview. New DMs add the person, and AI moves them up to “Meeting scheduled”. It never sets a price, ghosts anyone or moves a person backwards.</p></div>
+      <div class="glass card"><p class="eyebrow">Email</p><h3>QuranScroll Gmail</h3><p class="sub">Connected in this preview. When you email a creator, they show up under Emails. Replies and agreed times move them along the same way as DMs.</p></div>
+      <div class="glass card"><p class="eyebrow">Calls</p><h3>Granola</h3><p class="sub">${S.granola_connected ? `Connected. New calls are checked every 15 minutes. Put the creator’s @handle in the meeting title so it matches on its own.` : 'In the Granola desktop app, create a personal API key, then paste it here. It’s stored encrypted and never shown again.'}</p>
+        <form id="sGr" class="row wrap-ok" style="margin-top:14px"><input class="in grow" name="key" type="password" placeholder="${S.granola_connected ? 'Paste a new key to replace it' : 'grn_…'}" autocomplete="off" style="flex:1;min-width:220px"><button class="btn">${S.granola_connected ? 'Replace key' : 'Connect'}</button>${S.granola_connected ? '<button class="btn" type="button" id="syncNow">Check now</button>' : ''}</form></div>
+      <div class="glass card"><p class="eyebrow">Team</p><h3>Logins for your DMer</h3><p class="sub">They can add creators and move them up to “Call booked”. They never see prices, payments, contracts or calls.</p>
+        <div class="list">${(S.outreach_tokens || []).map((l) => `<div class="item"><div class="ava">${esc(initials(l))}</div><div class="grow ttl">${esc(l)}</div><button class="btn sm danger" data-revoke="${esc(l)}">Remove</button></div>`).join('')}</div>
+        <form id="sTok" class="row wrap-ok" style="margin-top:12px"><input class="in" name="label" placeholder="Their first name" style="flex:1;min-width:180px"><button class="btn">Create login</button></form><div id="sTokOut"></div></div>
+      <div class="glass card"><p class="eyebrow">Pricing</p><h3>CPM targets</h3><p class="sub">What we pay per 1,000 views.</p>
+        <form id="sCpm" class="grid" style="margin-top:14px">
+          <label class="f">Great ($)<input name="ideal" type="number" step="0.1" value="${esc(cpm.ideal)}"></label>
+          <label class="f">Normal ($)<input name="normal" type="number" step="0.1" value="${esc(cpm.normal)}"></label>
+          <label class="f">Most we pay ($)<input name="max" type="number" step="0.1" value="${esc(cpm.max)}"></label>
+          <div class="wide"><button class="btn">Save</button></div></form></div>`;
+    $('sCo').addEventListener('submit', async (e) => { e.preventDefault(); const o = Object.fromEntries(new FormData(e.target)); await api('settings_save', { company: o }); S.settings.company = o; toast('Saved'); });
+    $('sCpm').addEventListener('submit', async (e) => { e.preventDefault(); const o = Object.fromEntries([...new FormData(e.target)].map(([k, x]) => [k, Number(x)])); await api('settings_save', { cpm: o }); S.settings.cpm = o; toast('Saved'); });
+    $('sGr').addEventListener('submit', async (e) => { e.preventDefault(); const key = e.target.key.value.trim(); if (!key) return; try { await api('granola_key_set', { value: key }); } catch { return; } toast('Granola connected'); await load(); });
+    $('syncNow')?.addEventListener('click', async (e) => { e.target.disabled = true; e.target.textContent = 'Checking…'; try { const r = await api('granola_sync'); toast(r.skipped || (r.added ? `${r.added} new creator call${r.added > 1 ? 's' : ''}` : 'No new creator calls')); } catch {} load(); });
+    $('sTok').addEventListener('submit', async (e) => {
+      e.preventDefault(); let r; try { r = await api('outreach_token_create', { label: e.target.label.value }); } catch { return; }
+      $('sTokOut').innerHTML = `<div class="inset" style="margin-top:12px"><b>Send this to ${esc(r.label)} privately. It’s shown only once.</b><div style="word-break:break-all;font-family:ui-monospace,monospace;font-size:13px;margin:8px 0">${esc(r.token)}</div><div class="small muted">They open quranscrollapp.com/admin/influencers/ and paste it.</div><button class="btn sm" id="cpTok" style="margin-top:10px">Copy</button></div>`;
+      $('cpTok').addEventListener('click', () => navigator.clipboard.writeText(r.token).then(() => toast('Copied')));
+      S.outreach_tokens = [...(S.outreach_tokens || []), r.label];
+    });
+    v.querySelectorAll('[data-revoke]').forEach((b) => b.addEventListener('click', async () => { if (!confirm(`Remove ${b.dataset.revoke}'s login?`)) return; await api('outreach_token_revoke', { label: b.dataset.revoke }); load(); }));
+  }
+
+  // ---------- shared wiring ----------
+  function wire(root) {
+    root.querySelectorAll('[data-sort]').forEach((b) => b.addEventListener('click', async () => { await api('sort_dm', { id: b.dataset.sort, creator: !!b.dataset.yes }); toast(b.dataset.yes ? 'Added to DMs' : 'Hidden'); await redraw(); }));
+    root.querySelectorAll('[data-open]').forEach((el) => el.addEventListener('click', (e) => { if (e.target.closest('button, input, a, select')) return; openCreator(el.dataset.open); }));
+    root.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.goto; renderTabs(); render(); }));
+    root.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => copy(b.dataset.copy)));
+    root.querySelectorAll('[data-pay-mark]').forEach((b) => b.addEventListener('click', () => { const p = S.payments.find((x) => x.id === b.dataset.payMark); const c = S.creators.find((x) => x.id === p.creator_id); editPayment({ ...p, paid_at: today(), method: p.method || c?.payment_method || '' }, true); }));
+    root.querySelectorAll('[data-post-views]').forEach((i) => i.addEventListener('change', async () => {
+      const p = S.posts.find((x) => x.id === i.dataset.postViews); const views = i.value === '' ? null : Math.round(Number(i.value));
+      try { await api('post_save', { post: { id: p.id, views } }); } catch { return; } p.views = views; toast('Views saved'); renderTabs();
+    }));
+    root.querySelectorAll('[data-call-deal]').forEach((b) => b.addEventListener('click', () => { const x = S.calls.find((y) => y.id === b.dataset.callDeal); const c = S.creators.find((y) => y.id === x.creator_id); editDeal(termsToDeal(x.extracted, c, x.id), c, x.id, x.extracted); }));
+    root.querySelectorAll('[data-call-assign-open]').forEach((b) => b.addEventListener('click', () => assignCall(b.dataset.callAssignOpen)));
+  }
+  function copy(text) { navigator.clipboard.writeText(text).then(() => toast('Link copied. Paste it in the group chat'), () => prompt('Copy this link:', text)); }
+
+  // ---------- modal + sheet ----------
+  function closeAll() { $('layer').innerHTML = ''; openId = null; }
+  function closeModal() { document.querySelectorAll('#layer .m').forEach((e) => e.remove()); }
+  function modal(title, bodyHtml, { wide, actions = '' } = {}) {
+    closeModal();
+    const s = document.createElement('div'); s.className = 'scrim m'; s.addEventListener('click', closeModal);
+    const m = document.createElement('div'); m.className = 'modal m';
+    m.innerHTML = `<div class="box${wide ? ' wide' : ''}"><div class="mh"><h3>${title}</h3>${actions}<button class="btn sm ghost" data-close type="button">Close</button></div><div class="mb">${bodyHtml}</div></div>`;
+    m.querySelector('[data-close]').addEventListener('click', closeModal);
+    $('layer').append(s, m);
+    return m;
+  }
+
+  // ---------- creator sheet ----------
+  function openCreator(id) {
+    const c = S.creators.find((x) => x.id === id); if (!c) return;
+    openId = id;
+    const admin = isAdmin();
+    const editable = admin || OUTREACH.includes(c.stage);
+    const st = admin ? stats(id) : null;
+    const ph = phaseOf(c.stage);
+    const order = [c.source === 'email' || ph === 'emails' ? 'emails' : 'dms', 'meeting', 'trial', 'monthly'];
+    const idx = order.indexOf(ph);
+    const nx = nextFor(c);
+    const links = [c.ig_handle && `<a href="https://instagram.com/${esc(String(c.ig_handle).replace(/^@/, ''))}" target="_blank" rel="noopener">Instagram</a>`, c.tiktok_handle && `<a href="https://tiktok.com/@${esc(String(c.tiktok_handle).replace(/^@/, ''))}" target="_blank" rel="noopener">TikTok</a>`, c.yt_handle && `<a href="https://youtube.com/@${esc(String(c.yt_handle).replace(/^@/, ''))}" target="_blank" rel="noopener">YouTube</a>`].filter(Boolean).join(' · ');
+    const stageOpts = STAGES.filter(([k]) => admin || OUTREACH.includes(k)).map(([k, l]) => `<option value="${k}" ${k === c.stage ? 'selected' : ''}>${l}</option>`).join('');
+
+    // Next-step action
+    let action = '';
+    if (admin && nx.admin === 'price') action = `<form id="qPrice" class="stack"><div class="seg" id="qKind"><button type="button" data-k="trial" aria-pressed="true"><b>Trial reel</b><small>One reel to test them</small></button><button type="button" data-k="monthly" aria-pressed="false"><b>Not a trial</b><small>Go straight to monthly</small></button></div>
+      <label class="f"><span id="qLab">Price for the trial reel ($)</span><input id="qAmt" type="number" min="0" inputmode="decimal" required placeholder="50"></label><div class="small" id="qCpm" style="color:var(--ink2)"></div><button class="btn gold big full">Save price</button></form>`;
+    if (admin && nx.admin === 'decide') action = `<div class="grid"><button class="btn gold big" id="qWant" type="button">We want them</button><button class="btn big danger" id="qGhost" type="button">Ghost this person</button></div>
+      <form id="qMonth" class="stack" style="margin-top:14px" hidden><div class="grid"><label class="f">Price per month ($)<input id="qmAmt" type="number" min="0" inputmode="decimal" required placeholder="200"></label><label class="f">Reels per month<input id="qmN" type="number" min="1" value="4" required></label></div><div class="small" id="qmCpm" style="color:var(--ink2)"></div><button class="btn gold big full">Move to monthly</button></form>`;
+    if (nx.move && !action && editable && (admin || OUTREACH.includes(nx.move[0]))) action = `<button class="btn gold big full" data-move="${nx.move[0]}">${nx.move[1]}</button>`;
+    else if (admin && nx.admin === 'terms') action = `<div class="grid"><button class="btn gold big" id="aTerms">Add deal terms</button>${(S.calls || []).some((x) => x.creator_id === id && x.extracted) ? '<button class="btn big" id="aFromCall">Use the Granola call</button>' : ''}</div>`;
+    else if (admin && nx.admin === 'contract') action = `<button class="btn gold big full" data-preview="${st.deal.id}">Review &amp; send contract</button>`;
+    else if (admin && nx.admin === 'link' && st.contract) action = `<div class="grid"><button class="btn gold big" data-copy="${SIGN_URL + st.contract.sign_token}">Copy signing link</button><button class="btn big" data-view-contract="${st.contract.id}">View contract</button></div>`;
+    else if (!admin && !editable) action = `<p class="small muted" style="margin:6px 0 0">Basim is handling this creator now.</p>`;
+
+    if (['replied', 'email_replied', 'email_sent', 'call_booked'].includes(c.stage)) {
+      const inv = c.invite_sent ? `<div class="inset row" style="margin-bottom:12px"><div class="grow small">Invite sent to ${esc(c.invite_sent)}</div><button class="btn sm" id="qInvite" type="button">Send again</button></div>` : `<button class="btn big full${c.stage === 'call_booked' ? '' : ' gold'}" id="qInvite" type="button" style="margin-bottom:12px">Draft meeting invite</button>`;
+      action = inv + action.replace(c.stage === 'call_booked' ? '\0' : 'btn gold big full', 'btn big full');
+    }
+
+    let h = `<div class="scrim" data-close-sheet></div><aside class="sheet" role="dialog" aria-label="${esc(c.name)}">
+      <div class="sh"><div class="row"><button class="btn sm ghost" data-close-sheet>‹ Back</button><span class="grow"></span>${editable ? '<button class="btn sm" id="sEdit">Edit</button>' : ''}</div></div>
+      <div class="sb">
+        <div class="row" style="gap:14px"><div class="ava" style="width:58px;height:58px;font-size:22px">${esc(initials(c.name))}</div><div class="grow"><h2>${esc(c.name)}</h2><div class="small" style="color:var(--ink2)">${links || esc(at(handleOf(c)))}${c.avg_views ? ` · ${short(c.avg_views)} average views` : c.views_auto ? ' · checking their views…' : ''}</div></div></div>
+        ${ph !== 'closed' ? `<div class="steps">${order.map((k, i) => `<div class="${i < idx ? 'done' : i === idx ? 'on' : ''}">${PHASES.find((p) => p.key === k).label}</div>`).join('')}</div>` : ''}
+        <div class="next" style="margin-top:14px"><p class="eyebrow">${STAGE[c.stage]}</p><h3>${esc(nx.t)}</h3>${c.next_step ? `<p class="sub">Your note: ${esc(c.next_step)}${c.next_step_at ? ` (${when(c.next_step_at)})` : ''}</p>` : ''}<div style="margin-top:14px">${action}</div>
+          ${editable ? `<div class="row" style="margin-top:12px"><span class="small muted">Or move to</span><select class="in" id="sStage" style="height:36px;width:auto;flex:1">${stageOpts}</select></div>` : ''}</div>`;
+
+    if (c.messages?.length) h += `<div class="glass card" style="margin-top:14px"><p class="eyebrow">${c.source === 'email' ? 'Emails' : 'Instagram DMs'}</p>${c.auto_note ? `<p class="sub" style="margin-bottom:8px">${esc(c.auto_note)}</p>` : ''}<div class="chat">${c.messages.map((x) => `<div class="${x.from}">${esc(x.text)}</div>`).join('')}</div></div>`;
+    if (admin) {
+      if (st.deal || st.posts.length) h += `<div class="stats" style="grid-template-columns:repeat(3,1fr);margin:14px 0 0">
+        <div class="glass stat"><div class="k">Paid</div><div class="v num" style="font-size:22px">${usd(st.paid)}</div><div class="s">${st.owed ? usd(st.owed) + ' to go' : 'nothing owed'}</div></div>
+        <div class="glass stat"><div class="k">Posts</div><div class="v num" style="font-size:22px">${st.posted.length}/${st.posts.length}</div><div class="s" style="${st.late.length ? 'color:var(--warn)' : ''}">${st.late.length ? st.late.length + ' late' : 'on track'}</div></div>
+        <div class="glass stat"><div class="k">CPM</div><div class="v num" style="font-size:22px">${st.realCPM != null ? usd(st.realCPM, 2) : st.deal ? usd(expCPM(st.deal, c.avg_views) ?? 0, 2) : '—'}</div><div class="s">${st.realCPM != null ? short(st.views) + ' views' : 'estimated'}</div></div></div>`;
+      // Deal
+      if (st.deal) {
+        const d = st.deal, k = st.contract;
+        h += `<div class="glass card" style="margin-top:14px"><div class="row"><div class="grow"><p class="eyebrow">${d.kind === 'trial' ? 'Trial deal' : 'Long-term deal'}${d.status === 'draft' ? ' · draft' : ''}</p><h3>${d.structure === 'retainer' ? `${usd(d.retainer_monthly)} a month for ${n(d.months)} month${n(d.months) > 1 ? 's' : ''}` : `${n(d.videos)} video${n(d.videos) > 1 ? 's' : ''} at ${usd(d.price_per_video)}`}</h3></div><button class="btn sm" id="sDealEdit">Edit</button></div>
+          <div class="facts" style="margin-top:12px">
+            <div><span>Total</span>${usd(dealValue(d))}${bonusMax(d) ? ` + up to ${usd(bonusMax(d))} bonus` : ''}</div>
+            <div><span>Posting</span>${d.structure === 'retainer' ? `${postCount(d)} reels a month` : '1 reel'}${d.start_date ? ` from ${dshort(d.start_date)}` : ''}</div>
+            <div><span>Paid up front</span>${d.first_payment_pct}%</div>
+            <div><span>Expected CPM</span>${cpmChip(expCPM(d, c.avg_views)) || '—'}</div>
+          </div>
+          ${k ? `<div class="inset row wrap-ok" style="margin-top:14px"><div class="grow"><b>Contract</b> <span class="chip ${k.status === 'signed' ? 'good' : 'gold'}" style="margin-left:6px">${k.status === 'signed' ? `Signed ${dshort(k.signed_at)}` : k.viewed_at ? 'Opened, not signed' : 'Not opened yet'}</span></div>${k.status === 'sent' ? `<button class="btn sm" data-copy="${SIGN_URL + k.sign_token}">Copy link</button>` : ''}<button class="btn sm" data-view-contract="${k.id}">View</button></div>` : d.status === 'draft' ? `<div class="row wrap-ok" style="margin-top:14px"><button class="btn sm" data-preview="${d.id}">Preview contract</button><button class="btn sm ghost" id="sActivate">Skip contract, start tracking</button></div>` : ''}
+        </div>`;
+      }
+      // Posts
+      if (st.posts.length || st.deal?.status === 'active') {
+        h += `<div class="glass card" style="margin-top:14px"><div class="row"><div class="grow"><p class="eyebrow">Posts</p><h3>${st.posted.length} of ${st.posts.length} posted</h3></div><button class="btn sm" id="sAddPost">+ Add</button></div><div style="margin-top:8px">${st.posts.map((p) => {
+          const done = p.status === 'posted'; const late = !done && p.status !== 'missed' && p.due_date && p.due_date < today();
+          return `<div class="post"><button class="tick ${done ? 'on' : late ? 'late' : ''}" data-tick="${p.id}" title="${done ? 'Posted' : 'Mark as posted'}">${I.check}</button>
+            <div class="grow"><div style="font-weight:600">${done ? `Posted ${when(p.posted_at || p.due_date)}` : p.status === 'missed' ? 'Missed' : `Due ${when(p.due_date)}`}${late ? ' <span class="chip warn">late</span>' : ''}${!done && p.status !== 'scheduled' && p.status !== 'missed' ? ` <span class="chip gold">${POST_STATUS.find(([x]) => x === p.status)[1]}</span>` : ''}</div>
+            <div class="small muted">${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">Open post</a> · ` : ''}<button class="link" data-post-edit="${p.id}">${done && !p.url ? 'Add link' : 'Details'}</button></div></div>
+            ${done ? `<input class="views num" type="number" min="0" placeholder="Views" value="${p.views ?? ''}" data-post-views="${p.id}" title="Views">` : ''}</div>`;
+        }).join('')}</div></div>`;
+      }
+      // Payments
+      if (st.pays.length || st.deal?.status === 'active') {
+        h += `<div class="glass card" style="margin-top:14px"><div class="row"><div class="grow"><p class="eyebrow">Payments</p><h3>${usd(st.paid)} paid${st.owed ? ` · ${usd(st.owed)} to go` : ''}</h3></div><button class="btn sm" id="sAddPay">+ Add</button></div><div class="list">${st.pays.map((p) => `<div class="item"><div class="grow"><div class="ttl">${usd(p.amount, 2)} <span class="muted" style="font-weight:400">· ${esc(p.label || 'Payment')}</span></div><div class="meta">${p.paid_at ? `Paid ${when(p.paid_at)}${p.method ? ' by ' + esc(p.method) : ''}` : `Due ${when(p.due_date)}${p.due_condition ? ' · once ' + esc(p.due_condition.toLowerCase()) : ''}`}</div></div>${p.paid_at ? `<span class="chip good">Paid</span>` : `<button class="btn sm" data-pay-mark="${p.id}">Mark paid</button>`}<button class="link" data-pay-edit="${p.id}" style="margin-left:4px">Edit</button></div>`).join('')}</div>
+          ${c.payment_method ? `<p class="small muted" style="margin:10px 0 0">Pay by ${esc(c.payment_method)}: ${esc(c.payment_handle || '')}</p>` : ''}</div>`;
+      }
+      // Calls
+      const calls = (S.calls || []).filter((x) => x.creator_id === id);
+      if (calls.length) h += `<div class="glass card" style="margin-top:14px"><p class="eyebrow">Calls</p><div class="list">${calls.map((x) => `<div class="item"><div class="todo-ic">${I.chat}</div><div class="grow"><div class="ttl">${esc(x.title || 'Call')}</div><div class="meta">${when(x.occurred_at)}${x.extracted?.summary ? ' · ' + esc(x.extracted.summary) : ''}</div></div>${x.extracted ? `<button class="btn sm" data-call-deal="${x.id}">Use terms</button>` : ''}<button class="link" data-call-view="${x.id}">Transcript</button></div>`).join('')}</div></div>`;
+    }
+    // About + notes
+    h += `<div class="glass card" style="margin-top:14px"><p class="eyebrow">About</p><div class="facts">
+      ${c.avg_views ? `<div><span>Views per video</span>${fmt(c.avg_views)}</div>` : ''}${c.followers ? `<div><span>Followers</span>${short(c.followers)}</div>` : ''}${c.niche ? `<div><span>Niche</span>${esc(c.niche)}</div>` : ''}
+      ${c.email ? `<div><span>Email</span>${esc(c.email)}</div>` : ''}${c.phone ? `<div><span>Phone</span>${esc(c.phone)}</div>` : ''}<div><span>Added</span>${dshort(c.created_at)}${c.added_by ? ' by ' + esc(c.added_by) : ''}</div><div><span>In this stage</span>${ago(c.stage_changed_at)}</div></div>
+      ${c.notes ? `<p style="white-space:pre-wrap;margin:12px 0 0;color:var(--ink2)">${esc(c.notes)}</p>` : ''}</div>
+      <div class="glass card" style="margin-top:14px"><p class="eyebrow">Notes &amp; history</p>${editable ? `<form id="sNote" class="row" style="margin-top:6px"><input class="in" id="sNoteIn" placeholder="Add a note: “sent rates”, “asked for $150”…"><button class="btn">Add</button></form>` : ''}<ul class="timeline" id="sTimeline"><li class="muted">Loading…</li></ul></div>
+      ${admin ? `<p style="text-align:center;margin-top:22px"><button class="link" id="sDelete" style="color:var(--warn)">Delete creator</button></p>` : ''}
+      </div></aside>`;
+
+    $('layer').innerHTML = h;
+    const L = $('layer');
+    L.querySelectorAll('[data-close-sheet]').forEach((e) => e.addEventListener('click', closeAll));
+    wire(L);
+    $('sStage')?.addEventListener('change', (e) => setStage(c, e.target.value));
+    L.querySelectorAll('[data-move]').forEach((b) => b.addEventListener('click', () => setStage(c, b.dataset.move)));
+    $('sEdit')?.addEventListener('click', () => editCreator(c));
+    $('sNote')?.addEventListener('submit', async (e) => { e.preventDefault(); const t = $('sNoteIn').value.trim(); if (!t) return; await api('note_add', { creator_id: id, text: t }); $('sNoteIn').value = ''; loadTimeline(id); });
+    $('sDelete')?.addEventListener('click', async () => { if (!confirm(`Delete ${c.name} and everything about them (deals, posts, payments, contracts)?`)) return; await api('creator_delete', { id }); closeAll(); load(); });
+    if (admin) {
+      $('aTerms')?.addEventListener('click', () => termsChooser(c));
+      $('aFromCall')?.addEventListener('click', () => { const x = (S.calls || []).filter((y) => y.creator_id === id && y.extracted)[0]; editDeal(termsToDeal(x.extracted, c, x.id), c, x.id, x.extracted); });
+      $('sDealEdit')?.addEventListener('click', () => editDeal(st.deal, c));
+      $('sActivate')?.addEventListener('click', async () => { if (!confirm('Start tracking without a contract? This schedules the posts and payments.')) return; await api('deal_activate', { id: st.deal.id }); toast('Tracking started'); load(true); });
+      $('sAddPost')?.addEventListener('click', () => editPost({ creator_id: id, deal_id: st.deal?.id ?? null, status: 'scheduled', due_date: today() }));
+      $('sAddPay')?.addEventListener('click', () => editPayment({ creator_id: id, deal_id: st.deal?.id ?? null, method: c.payment_method }));
+      L.querySelectorAll('[data-preview]').forEach((b) => b.addEventListener('click', () => contractPreview(b.dataset.preview)));
+      L.querySelectorAll('[data-view-contract]').forEach((b) => b.addEventListener('click', () => viewContract(b.dataset.viewContract)));
+      L.querySelectorAll('[data-call-view]').forEach((b) => b.addEventListener('click', () => viewCall(b.dataset.callView)));
+      L.querySelectorAll('[data-post-edit]').forEach((b) => b.addEventListener('click', () => editPost(S.posts.find((x) => x.id === b.dataset.postEdit))));
+      L.querySelectorAll('[data-pay-edit]').forEach((b) => b.addEventListener('click', () => editPayment(S.payments.find((x) => x.id === b.dataset.payEdit))));
+      L.querySelectorAll('[data-tick]').forEach((b) => b.addEventListener('click', async () => {
+        const p = S.posts.find((x) => x.id === b.dataset.tick);
+        const patch = p.status === 'posted' ? { id: p.id, status: 'scheduled', posted_at: null } : { id: p.id, status: 'posted', posted_at: today() };
+        try { await api('post_save', { post: patch }); } catch { return; }
+        Object.assign(p, patch); toast(patch.status === 'posted' ? 'Marked as posted. Add the views in about a week' : 'Unmarked'); openCreator(id); render();
+      }));
+    }
+    const cpmLine = (el, price, reels) => { const v = n(c.avg_views) * reels; $(el).textContent = price && v ? `${usd(price / v * 1000, 2)} per 1,000 views at their usual ${short(c.avg_views)}. ${cpmTone(price / v * 1000)[1]}.` : ''; };
+    const saveDeal = async (deal, stage) => { const row = await api('deal_save', { deal: { creator_id: c.id, first_payment_pct: 0, platforms: ['instagram'], expected_views_per_post: c.avg_views, ...deal } }); await api('deal_activate', { id: row.id }); await api('stage_set', { id: c.id, stage }); phase = phaseOf(stage); await load(true); };
+    $('qInvite')?.addEventListener('click', () => inviteModal(c));
+    let kind = 'trial';
+    $('qPrice')?.addEventListener('submit', async (e) => { e.preventDefault(); const amt = Number($('qAmt').value); await saveDeal(kind === 'trial' ? { kind: 'trial', structure: 'per_video', videos: 1, price_per_video: amt, posts_per_week: 1 } : { kind: 'long_term', structure: 'retainer', retainer_monthly: amt, months: 1, posts_per_week: 1 }, kind === 'trial' ? 'trial_live' : 'long_term'); toast('Price saved'); });
+    $('qAmt')?.addEventListener('input', () => cpmLine('qCpm', Number($('qAmt').value), kind === 'trial' ? 1 : 4));
+    L.querySelectorAll('#qKind button').forEach((b) => b.addEventListener('click', () => { kind = b.dataset.k; L.querySelectorAll('#qKind button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); $('qLab').textContent = kind === 'trial' ? 'Price for the trial reel ($)' : 'Price per month ($)'; cpmLine('qCpm', Number($('qAmt').value), kind === 'trial' ? 1 : 4); }));
+    $('qWant')?.addEventListener('click', () => { $('qMonth').hidden = false; $('qmAmt').focus(); });
+    $('qGhost')?.addEventListener('click', () => setStage(c, 'ghosted'));
+    $('qMonth')?.addEventListener('input', () => cpmLine('qmCpm', Number($('qmAmt').value), Number($('qmN').value)));
+    $('qMonth')?.addEventListener('submit', async (e) => { e.preventDefault(); await saveDeal({ kind: 'long_term', structure: 'retainer', retainer_monthly: Number($('qmAmt').value), months: 1, posts_per_week: Number($('qmN').value) * 12 / 52 }, 'long_term'); toast(`${c.name} is monthly now`); });
+    loadTimeline(id);
+  }
+
+  // ---------- meeting invite: AI drafts, a person presses Send ----------
+  const emailIn = (c) => { const hit = (c.messages || []).filter((x) => x.from === 'them').map((x) => x.text.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/)?.[0]).filter(Boolean).at(-1); return hit ? { email: hit, src: c.source === 'email' ? 'Found in their email' : 'Found in the DMs' } : c.email ? { email: c.email, src: 'From their profile here' } : null; };
+  function inviteModal(c) {
+    const found = emailIn(c); const nm = String(c.name).replace(/^Sample: /, ''); const first = nm.replace(/^@/, '').split(' ')[0];
+    const d = c.meeting_at ? new Date(c.meeting_at) : null; const p2 = (x) => String(x).padStart(2, '0');
+    const ask = `Salam ${first}! What is the best email to send the meeting invite to?`;
+    const m = modal(`Meeting invite · ${esc(c.name)}`, `
+      ${found ? '' : `<div class="inset"><p class="eyebrow">No email yet</p><p class="sub" style="margin:0 0 10px">They haven’t shared an email in the chat. Send them this, and it fills in when they answer.</p><div class="row wrap-ok"><div class="grow">${esc(ask)}</div><button class="btn sm" id="ivAsk" type="button">Copy</button></div></div>`}
+      <form id="ivForm" class="grid">
+        <label class="f wide">Send to<input id="ivTo" type="email" required value="${esc(found?.email || '')}" placeholder="name@example.com">${found ? `<span class="hint">${found.src}. Check it before you send.</span>` : ''}</label>
+        <label class="f wide">Title<input id="ivTitle" required value="${esc(`QuranScroll X ${first}`)}"></label>
+        <label class="f">Date<input id="ivDate" type="date" required value="${d ? `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}` : ''}"></label>
+        <label class="f">Time (your time)<input id="ivTime" type="time" required value="${d ? `${p2(d.getHours())}:${p2(d.getMinutes())}` : ''}"></label>
+        <label class="f">Length<select id="ivLen"><option value="15">15 minutes</option><option value="30" selected>30 minutes</option><option value="60">1 hour</option></select></label>
+        <label class="f">Also invite<span class="checks"><label class="row" style="gap:8px"><input type="checkbox" id="ivBasim" checked> Basim</label></span></label>
+        <label class="f wide">Message<textarea id="ivMsg" style="min-height:130px">${esc(`Salam ${first},\n\nLooking forward to talking about working together on QuranScroll. The Google Meet link is in this invite. If the time stops working for you, just reply and we will move it.\n\nJazakAllahu khayran,\nHadi`)}</textarea></label>
+        <div class="wide"><button class="btn gold big full">Send invite</button><p class="small muted" style="margin:10px 0 0;text-align:center">Goes out from the QuranScroll calendar with a Google Meet link. Nothing is sent until you press this.</p></div></form>`);
+    m.querySelector('#ivAsk')?.addEventListener('click', () => navigator.clipboard.writeText(ask).then(() => toast('Copied'), () => toast('Couldn’t copy. Select the text instead', true)));
+    m.querySelector('#ivForm').addEventListener('submit', async (e) => { e.preventDefault(); const to = $('ivTo').value.trim(); await api('invite_send', { id: c.id, to, at: new Date(`${$('ivDate').value}T${$('ivTime').value}`).toISOString() }); closeModal(); phase = 'meeting'; toast('Preview: the invite would go out now'); await load(true); });
+  }
+
+  async function setStage(c, stage) {
+    if (stage === c.stage) return;
+    try { await api('stage_set', { id: c.id, stage }); } catch { return; }
+    c.stage = stage; c.stage_changed_at = new Date().toISOString();
+    toast(`${c.name}: ${STAGE[stage]}`); phase = phaseOf(stage); render(); renderTabs(); if (openId === c.id) openCreator(c.id);
+  }
+
+  async function loadTimeline(id) {
+    let rows = [];
+    try { rows = await api('activity', { creator_id: id }); } catch { return; }
+    const el = $('sTimeline'); if (!el) return;
+    el.innerHTML = rows.length ? rows.slice(0, 30).map((r) => `<li><div>${esc(r.text)}</div><div class="t">${new Date(r.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} · ${esc(r.actor || '')}</div></li>`).join('') : '<li class="muted">Nothing yet.</li>';
+  }
+
+  function editCreator(c) {
+    const admin = isAdmin();
+    const isNew = !c; c = c || { stage: 'dmed' };
+    const f = (k, label, type = 'text', extra = '') => `<label class="f">${label}<input name="${k}" type="${type}" value="${esc(c[k] ?? '')}" ${extra}></label>`;
+    const m = modal(isNew ? 'Add a creator' : `Edit ${esc(c.name)}`, `<form id="cForm" class="grid">
+      ${f('name', 'Name', 'text', 'required placeholder="Their name or page name"')}
+      ${f('ig_handle', 'Instagram', 'text', 'placeholder="@handle or link"')}${f('tiktok_handle', 'TikTok', 'text', 'placeholder="@handle or link"')}
+      ${f('avg_views', 'Usual views per video', 'number', 'min="0" inputmode="numeric"')}
+      ${isNew ? `<label class="f">Where are they at?<select name="stage">${STAGES.filter(([k]) => admin || OUTREACH.includes(k)).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>` : ''}
+      <details class="more wide"><summary>More details</summary><div class="grid" style="margin-top:12px">
+        ${f('yt_handle', 'YouTube')}${f('followers', 'Followers', 'number', 'min="0"')}${f('niche', 'Niche', 'text', 'placeholder="Recitation, reminders…"')}
+        ${f('email', 'Email', 'email')}${f('phone', 'Phone (iMessage)', 'tel')}
+        ${f('next_step', 'Reminder', 'text', 'placeholder="Follow up on rates"')}${f('next_step_at', 'Remind me on', 'date')}
+        ${admin ? `<label class="f">Pays by<select name="payment_method"><option value=""></option>${['zelle', 'paypal', 'venmo'].map((x) => `<option ${c.payment_method === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>${f('payment_handle', 'Payment email / phone / @')}` : ''}
+        <label class="f wide">Notes<textarea name="notes">${esc(c.notes ?? '')}</textarea></label></div></details>
+      <div class="wide"><button class="btn gold big full">${isNew ? 'Add creator' : 'Save'}</button></div></form>`);
+    m.querySelector('#cForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target));
+      for (const k of ['avg_views', 'followers']) data[k] = data[k] === '' || data[k] == null ? null : Math.round(Number(data[k]));
+      for (const k of ['ig_handle', 'tiktok_handle', 'yt_handle']) data[k] = String(data[k] || '').trim().replace(/^https?:\/\/(www\.)?(instagram|tiktok|youtube)\.com\/@?/, '').replace(/^@/, '').replace(/[/?].*$/, '');
+      data.handle = data.ig_handle || data.tiktok_handle || data.yt_handle || null;
+      if (!isNew) data.id = c.id;
+      let row; try { row = await api('creator_save', { creator: data }); } catch { return; }
+      closeModal(); toast(isNew ? 'Creator added' : 'Saved');
+      if (isNew) { phase = phaseOf(row.stage); tab = 'creators'; }
+      await load(); openCreator(row.id);
+    });
+  }
+
+  // ---------- deals ----------
+  function termsToDeal(t, c, callId) {
+    t = t || {};
+    return {
+      creator_id: c.id, kind: 'trial', structure: t.structure || (t.retainer_monthly ? 'retainer' : 'per_video'),
+      videos: t.videos, price_per_video: t.price_per_video, retainer_monthly: t.retainer_monthly, months: t.months,
+      posts_per_week: t.posts_per_week || 1, view_threshold: t.view_threshold, bonus_views: t.bonus_views, bonus_amount: t.bonus_amount,
+      bonus_scope: t.bonus_scope || 'per_post', expected_views_per_post: t.avg_views || c.avg_views, platforms: t.platforms?.length ? t.platforms : ['instagram'],
+      cta: t.cta, first_payment_pct: t.first_payment_pct ?? 50, start_date: t.start_date, schedule_note: t.schedule_note,
+      notes: [t.summary, ...(t.open_questions || []).map((q) => 'Open: ' + q)].filter(Boolean).join('\n'),
+      source: callId ? 'call' : 'manual', source_call_id: callId || null,
+    };
+  }
+  function termsChooser(c) {
+    const call = (S.calls || []).find((x) => x.creator_id === c.id && x.extracted);
+    const m = modal(`Deal terms · ${esc(c.name)}`, `<p class="sub" style="margin:0">How do you want to add what you agreed?</p>
+      <div class="list" style="margin:0">
+        ${call ? `<div class="item click" id="tcCall"><div class="todo-ic gold">${I.chat}</div><div class="grow"><div class="ttl">From the Granola call</div><div class="meta">${esc(call.extracted.summary || call.title)}</div></div><span class="muted">›</span></div>` : ''}
+        <div class="item click" id="tcPaste"><div class="todo-ic">${I.pen}</div><div class="grow"><div class="ttl">Paste call notes</div><div class="meta">Claude reads them and fills in the deal</div></div><span class="muted">›</span></div>
+        <div class="item click" id="tcType"><div class="todo-ic">${I.money}</div><div class="grow"><div class="ttl">Type the numbers</div><div class="meta">Price, number of videos, schedule</div></div><span class="muted">›</span></div>
+      </div>`);
+    m.querySelector('#tcCall')?.addEventListener('click', () => editDeal(termsToDeal(call.extracted, c, call.id), c, call.id, call.extracted));
+    m.querySelector('#tcPaste').addEventListener('click', () => pasteNotes(c));
+    m.querySelector('#tcType').addEventListener('click', () => editDeal({ creator_id: c.id }, c));
+  }
+  function pasteNotes(c) {
+    const m = modal(`Call notes · ${esc(c.name)}`, `<p class="sub" style="margin:0">Paste the transcript or your rough notes. Claude pulls out the price, videos and schedule, and you check them before saving.</p>
+      <label class="f"><textarea id="pnText" style="min-height:220px" placeholder="e.g. 3 videos at $120 each, one a week starting Monday, half up front, comment Quran CTA…"></textarea></label>
+      <button class="btn gold big full" id="pnGo">Fill in the deal</button>`);
+    m.querySelector('#pnGo').addEventListener('click', async (e) => {
+      const text = m.querySelector('#pnText').value; e.target.disabled = true; e.target.textContent = 'Reading your notes…';
+      let r; try { r = await api('extract', { text, creator_id: c.id }); } catch { e.target.disabled = false; e.target.textContent = 'Fill in the deal'; return; }
+      S.calls = [{ id: r.call_id, creator_id: c.id, source: 'paste', title: 'Pasted notes', occurred_at: new Date().toISOString(), extracted: r.terms, status: 'matched' }, ...(S.calls || [])];
+      editDeal(termsToDeal(r.terms, c, r.call_id), c, r.call_id, r.terms);
+    });
+  }
+  async function assignCall(callId) {
+    const x = S.calls.find((y) => y.id === callId);
+    const m = modal('Who was this call with?', `<div class="inset"><b>${esc(x.title || 'Call')}</b><div class="small muted">${when(x.occurred_at)}${x.attendees?.length ? ' · ' + esc(x.attendees.map((a) => a.name || a.email).filter(Boolean).join(', ')) : ''}</div></div>
+      <label class="f">Creator<select id="acSel"><option value="">Choose…</option>${S.creators.map((c) => `<option value="${c.id}">${esc(c.name)} ${esc(at(handleOf(c)))}</option>`).join('')}</select></label>
+      <div class="grid"><button class="btn gold big" id="acGo">Link and read the call</button><button class="btn big" id="acIgnore">Not a creator call</button></div>`);
+    m.querySelector('#acGo').addEventListener('click', async (e) => { const cid = m.querySelector('#acSel').value; if (!cid) return; e.target.disabled = true; e.target.textContent = 'Reading the call…'; try { await api('call_assign', { id: callId, creator_id: cid }); } catch { e.target.disabled = false; return; } closeModal(); await load(); openCreator(cid); });
+    m.querySelector('#acIgnore').addEventListener('click', async () => { await api('call_status', { id: callId, status: 'ignored' }); closeModal(); load(); });
+  }
+
+  function editDeal(d, c, callId, terms) {
+    d = { kind: 'trial', structure: 'per_video', posts_per_week: 1, platforms: ['instagram'], first_payment_pct: 50, bonus_scope: 'per_post', exclusivity_days: 30, usage_months: 12, expected_views_per_post: c.avg_views, cta: 'Comment "Quran" and we\'ll DM you the app', ...d };
+    const isNew = !d.id;
+    const v = (k) => esc(d[k] ?? '');
+    const m = modal(`${isNew ? 'New deal' : 'Edit deal'} · ${esc(c.name)}`, `
+      ${terms ? `<div class="inset"><p class="eyebrow">From the call</p>${esc(terms.summary || '')}${terms.open_questions?.length ? `<div class="small" style="margin-top:6px;color:var(--gold)">Still open: ${terms.open_questions.map(esc).join('; ')}</div>` : ''}${terms.agreed === false ? '<div class="small" style="margin-top:6px;color:var(--warn)">The notes don’t show a clear agreement yet. Double-check the numbers.</div>' : ''}</div>` : ''}
+      <form id="dlForm" class="stack">
+        <div class="seg" id="dlStruct"><button type="button" data-s="per_video"><b>Per video</b><small>A set number of videos</small></button><button type="button" data-s="retainer"><b>Monthly</b><small>A monthly fee for regular posts</small></button></div>
+        <input type="hidden" name="structure" value="${v('structure')}">
+        <div class="grid">
+          <label class="f" data-pv>Number of videos<input name="videos" type="number" min="1" value="${v('videos')}"></label>
+          <label class="f" data-pv>Price per video ($)<input name="price_per_video" type="number" min="0" step="1" value="${v('price_per_video')}"></label>
+          <label class="f" data-rt>Monthly fee ($)<input name="retainer_monthly" type="number" min="0" step="1" value="${v('retainer_monthly')}"></label>
+          <label class="f" data-rt>For how many months<input name="months" type="number" min="1" value="${v('months')}"></label>
+          <label class="f">Posts per week<input name="posts_per_week" type="number" min="0.5" step="0.5" value="${v('posts_per_week')}"></label>
+          <label class="f">Their usual views<input name="expected_views_per_post" type="number" min="0" value="${v('expected_views_per_post')}"></label>
+        </div>
+        <div id="dlCalc"></div>
+        <details class="more"><summary>More options</summary><div class="grid" style="margin-top:14px">
+          <label class="f">Trial or long-term<select name="kind"><option value="trial" ${d.kind === 'trial' ? 'selected' : ''}>Trial</option><option value="long_term" ${d.kind === 'long_term' ? 'selected' : ''}>Long-term</option></select></label>
+          <label class="f">Start date<input name="start_date" type="date" value="${v('start_date')}"></label>
+          <label class="f">Paid up front (%)<input name="first_payment_pct" type="number" min="0" max="100" step="5" value="${v('first_payment_pct')}"><span class="hint">The rest when they finish. 100 = all up front</span></label>
+          <label class="f">Minimum total views<input name="view_threshold" type="number" min="0" value="${v('view_threshold')}"><span class="hint" data-thr>Optional. Second payment waits for this</span></label>
+          <label class="f">Bonus if a post hits (views)<input name="bonus_views" type="number" min="0" value="${v('bonus_views')}"></label>
+          <label class="f">Bonus amount ($)<input name="bonus_amount" type="number" min="0" step="1" value="${v('bonus_amount')}"></label>
+          <label class="f">Bonus counts<select name="bonus_scope"><option value="per_post" ${d.bonus_scope === 'per_post' ? 'selected' : ''}>For each post</option><option value="total" ${d.bonus_scope === 'total' ? 'selected' : ''}>All posts together</option></select></label>
+          <label class="f wide">Platforms<span class="checks">${PLATFORMS.map(([k, l]) => `<label><input type="checkbox" name="platforms" value="${k}" ${(d.platforms || []).includes(k) ? 'checked' : ''}> ${l}</label>`).join('')}</span></label>
+          <label class="f wide">Call to action in every video<input name="cta" value="${v('cta')}"></label>
+          <label class="f wide">Posting days / times<input name="schedule_note" value="${v('schedule_note')}" placeholder="e.g. Mondays around 6pm ET"></label>
+          <label class="f">No other religious apps for (days)<input name="exclusivity_days" type="number" min="0" value="${v('exclusivity_days')}"></label>
+          <label class="f">We can run their video as ads for (months)<input name="usage_months" type="number" min="0" value="${v('usage_months')}"></label>
+          <label class="f wide">Private notes<textarea name="notes">${v('notes')}</textarea></label>
+        </div></details>
+      </form>
+      <div class="grid"><button class="btn gold big" id="dlNext">${isNew ? 'Save and preview contract' : 'Save and preview contract'}</button><button class="btn big" id="dlSave">Just save</button></div>
+      ${d.id ? '<p style="text-align:center;margin:0"><button class="link" id="dlDelete" style="color:var(--warn)">Delete this deal</button></p>' : ''}`);
+    const form = m.querySelector('#dlForm');
+    const read = () => {
+      const fd = new FormData(form); const o = {};
+      for (const [k, val] of fd) if (k !== 'platforms') o[k] = val === '' ? null : val;
+      o.platforms = fd.getAll('platforms');
+      for (const k of ['videos', 'months', 'view_threshold', 'bonus_views', 'expected_views_per_post', 'first_payment_pct', 'exclusivity_days', 'usage_months']) if (o[k] != null) o[k] = Math.round(Number(o[k]));
+      for (const k of ['price_per_video', 'retainer_monthly', 'bonus_amount', 'posts_per_week']) if (o[k] != null) o[k] = Number(o[k]);
+      return { ...d, ...o };
+    };
+    const update = () => {
+      const x = read(); const rt = x.structure === 'retainer';
+      m.querySelectorAll('#dlStruct button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.s === x.structure)));
+      form.querySelectorAll('[data-pv]').forEach((e) => (e.hidden = rt)); form.querySelectorAll('[data-rt]').forEach((e) => (e.hidden = !rt));
+      form.querySelector('[data-thr]').textContent = rt ? 'Optional. Per month' : 'Optional. Second payment waits for this';
+      const posts = postCount(x), val = dealValue(x), views = posts * n(x.expected_views_per_post), cpm = views ? val / views * 1000 : null;
+      const [tone, label] = cpmTone(cpm); const b = bonusMax(x);
+      m.querySelector('#dlCalc').innerHTML = val ? `<div class="verdict ${tone}"><div><div class="lbl">Cost per 1,000 views</div><div class="big num">${cpm != null ? usd(cpm, 2) : '—'}</div></div>
+        <div class="grow"><b>${cpm != null ? label : 'Add their usual views to see the CPM'}</b><div class="small" style="color:var(--ink2);margin-top:2px">${usd(val)} for ${posts}${rt ? ' (about)' : ''} post${posts === 1 ? '' : 's'} · ~${short(views)} views${b ? ` · up to ${usd(b)} more in bonuses` : ''}</div>${cpm != null ? meter(cpm) : ''}</div></div>` : `<p class="small muted" style="margin:0">Enter the price to see if it's worth it.</p>`;
+    };
+    m.querySelectorAll('#dlStruct button').forEach((b) => b.addEventListener('click', () => { form.querySelector('[name=structure]').value = b.dataset.s; update(); }));
+    form.addEventListener('input', update); update();
+    const save = async () => {
+      const x = read(); delete x.created_at; delete x.updated_at; delete x.activated_at;
+      try { const row = await api('deal_save', { deal: x, call_id: callId }); d.id = row.id; return row; } catch { return null; }
+    };
+    const after = async () => { if (['dmed', 'replied', 'group_chat', 'call_booked'].includes(c.stage)) await api('stage_set', { id: c.id, stage: 'terms_agreed' }).catch(() => {}); await load(true); };
+    m.querySelector('#dlSave').addEventListener('click', async () => { if (await save()) { closeModal(); toast('Deal saved'); await after(); } });
+    m.querySelector('#dlNext').addEventListener('click', async () => { const row = await save(); if (row) { await after(); contractPreview(row.id); } });
+    m.querySelector('#dlDelete')?.addEventListener('click', async () => { if (!confirm('Delete this deal, with its posts, payments and contracts?')) return; await api('deal_delete', { id: d.id }); closeModal(); load(true); });
+  }
+
+  // ---------- contracts ----------
+  async function contractPreview(dealId) {
+    let r; try { r = await api('contract_preview', { deal_id: dealId }); } catch { return; }
+    const co = S.settings.company || {};
+    const missing = !co.signatory_name || !co.notice_email;
+    const m = modal('Check the contract', `
+      ${missing ? `<div class="inset" style="border-color:rgba(255,159,138,.4)"><b style="color:var(--warn)">Add your name and notice email first.</b><div class="small muted">Settings (gear icon, top right) → Contracts.</div></div>` : `<p class="sub" style="margin:0">This is exactly what ${'they'} will see. Sending it locks this version.</p>`}
+      <div class="paper">${r.html.replace('{{CREATOR_SIGNATURE}}', '<em>Signs electronically</em>')}</div>
+      <button class="btn gold big full" id="cpCreate" ${missing ? 'disabled' : ''}>Create signing link</button>`, { wide: true });
+    m.querySelector('#cpCreate').addEventListener('click', async (e) => {
+      e.target.disabled = true;
+      let k; try { k = await api('contract_create', { deal_id: dealId }); } catch { e.target.disabled = false; return; }
+      closeModal(); copy(SIGN_URL + k.sign_token); await load(true);
+    });
+  }
+  async function viewContract(id) {
+    let k; try { k = await api('contract_html', { id }); } catch { return; }
+    const sig = k.status === 'signed' ? `<p><span style="font:italic 24px Georgia,serif">${esc(k.signer_name)}</span><br>Signed electronically ${new Date(k.signed_at).toLocaleString()}<br>${esc(k.signer_email)} · IP ${esc(k.signer_ip || '')}<br>Payment: ${esc(k.signer_payment_method)} ${esc(k.signer_payment_handle)}<br><span style="font-size:11px;color:#666">Document fingerprint ${esc(k.body_sha256)}</span></p>` : '<em>Not signed yet</em>';
+    const m = modal('Contract', `<div class="paper">${k.body_html.replace('{{CREATOR_SIGNATURE}}', sig)}</div>`, { wide: true, actions: '<button class="btn sm" id="cvPrint">Save PDF</button>' });
+    m.querySelector('#cvPrint').addEventListener('click', () => window.print());
+  }
+  async function viewCall(id) {
+    let x; try { x = await api('call_get', { id }); } catch { return; }
+    modal(esc(x.title || 'Call'), `${x.summary ? `<div class="inset" style="white-space:pre-wrap">${esc(x.summary)}</div>` : ''}<div style="white-space:pre-wrap;font-size:14px;color:var(--ink2)">${esc(x.transcript || 'No transcript.')}</div>`, { wide: true });
+  }
+
+  // ---------- posts + payments ----------
+  function editPost(p) {
+    const m = modal(p.id ? 'Post details' : 'Add a post', `<form id="pForm" class="grid">
+      <label class="f">Due<input name="due_date" type="date" value="${esc(p.due_date || '')}"></label>
+      <label class="f">Status<select name="status">${POST_STATUS.map(([k, l]) => `<option value="${k}" ${p.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="f wide">Link to the post<input name="url" type="url" value="${esc(p.url || '')}" placeholder="https://www.instagram.com/reel/…"></label>
+      <label class="f">Posted on<input name="posted_at" type="date" value="${esc(p.posted_at || '')}"></label>
+      <label class="f">Views<input name="views" type="number" min="0" value="${esc(p.views ?? '')}"><span class="hint">Best about 7 days after posting</span></label>
+      <label class="f wide">Note<input name="notes" value="${esc(p.notes || '')}"></label>
+      <div class="wide grid"><button class="btn gold big">Save</button>${p.id ? '<button class="btn big danger" type="button" id="pDel">Remove post</button>' : ''}</div></form>`);
+    m.querySelector('#pForm').addEventListener('submit', async (e) => {
+      e.preventDefault(); const o = Object.fromEntries(new FormData(e.target));
+      if (o.views !== '') o.views = Math.round(Number(o.views)); else delete o.views;
+      if (o.status === 'posted' && !o.posted_at) o.posted_at = today();
+      try { await api('post_save', { post: { ...o, id: p.id, creator_id: p.creator_id, deal_id: p.deal_id } }); } catch { return; }
+      closeModal(); toast('Saved'); load(true);
+    });
+    m.querySelector('#pDel')?.addEventListener('click', async () => { if (!confirm('Remove this post?')) return; await api('post_delete', { id: p.id }); closeModal(); load(true); });
+  }
+  function editPayment(p, quick) {
+    const c = S.creators.find((x) => x.id === p.creator_id);
+    const m = modal(quick ? `Pay ${esc(c?.name ?? '')}` : p.id ? 'Payment' : 'Add a payment', `
+      ${quick && c?.payment_method ? `<div class="inset"><p class="eyebrow">Send to</p><b>${esc(c.payment_method)}</b> · ${esc(c.payment_handle || '')}</div>` : ''}
+      <form id="yForm" class="grid">
+        <label class="f">Amount ($)<input name="amount" type="number" min="0" step="0.01" required value="${esc(p.amount ?? '')}"></label>
+        <label class="f">Paid on<input name="paid_at" type="date" value="${esc(p.paid_at || '')}"><span class="hint">Leave empty if not paid yet</span></label>
+        <label class="f">Method<select name="method"><option value=""></option>${['zelle', 'paypal', 'venmo'].map((x) => `<option ${p.method === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+        <label class="f">Due<input name="due_date" type="date" value="${esc(p.due_date || '')}"></label>
+        <label class="f">What for<input name="label" value="${esc(p.label || '')}" placeholder="First payment, bonus…"></label>
+        <label class="f">Reference (optional)<input name="reference" value="${esc(p.reference || '')}" placeholder="Transaction ID"></label>
+        <div class="wide grid"><button class="btn gold big">${quick ? 'Mark as paid' : 'Save'}</button>${p.id && !quick ? '<button class="btn big danger" type="button" id="yDel">Delete</button>' : ''}</div></form>`);
+    m.querySelector('#yForm').addEventListener('submit', async (e) => {
+      e.preventDefault(); const o = Object.fromEntries(new FormData(e.target)); o.amount = Number(o.amount);
+      try { await api('payment_save', { payment: { ...o, id: p.id, creator_id: p.creator_id, deal_id: p.deal_id, kind: p.kind || 'other', due_condition: p.due_condition } }); } catch { return; }
+      closeModal(); toast(o.paid_at ? 'Marked as paid' : 'Saved'); load(true);
+    });
+    m.querySelector('#yDel')?.addEventListener('click', async () => { if (!confirm('Delete this payment?')) return; await api('payment_delete', { id: p.id }); closeModal(); load(true); });
+  }
+
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (document.querySelector('#layer .m')) closeModal(); else closeAll(); } });
+  // ---------- preview only: made-up people, nothing is saved ----------
+  const confirm = () => true;
+  const iso = (d, h = 0) => new Date(Date.now() + d * 864e5 + h * 36e5).toISOString();
+  const day = (d) => new Date(Date.now() + d * 864e5).toLocaleDateString('en-CA');
+  let seq = 100; const nid = () => 'd' + (++seq);
+  const msg = (from, text, d = 0) => ({ from, text, at: iso(d) });
+  const mk = (id, name, h, stage, avg, followers, niche, msgs, extra = {}) => ({ id, name, handle: h, ig_handle: h, stage, avg_views: avg, views_auto: true, followers, niche, created_at: iso(-9), added_by: 'ManyChat', stage_changed_at: iso(-1), messages: msgs, ...extra });
+  const DB = {
+    role: 'admin', actor: 'hadi', granola_connected: true, outreach_tokens: [], calls: [], contracts: [],
+    settings: { company: { signatory_name: 'Sample name', notice_email: 'sample@example.com' }, cpm: { ideal: 1, normal: 2, max: 3 } },
+    creators: [
+      mk('c1', 'Sample: Yusuf A.', 'sample.yusuf', 'replied', 18400, 31200, 'Reminders', [msg('us', 'Salam! We love your reels. Open to a collab with QuranScroll?', -1), msg('them', 'Wa alaikum salam, yes I am interested. How does it work?')]),
+      mk('c2', 'Sample: Maryam K.', 'sample.maryam', 'replied', 42600, 58900, 'Student life', [msg('them', 'Hey, saw your page. Do you work with creators?')]),
+      mk('c3', 'Sample: Bilal R.', 'sample.bilal', 'call_booked', 27500, 44100, 'Fitness and deen', [msg('us', 'Does tomorrow at 3 PM PT work for a quick call?', -1), msg('them', 'Yes 3 works, see you then')], { meeting_at: iso(1), auto_note: 'Moved to Meeting scheduled from the DMs: “Yes 3 works, see you then”' }),
+      mk('c4', 'Sample: Hana S.', 'sample.hana', 'trial_live', 35100, 52300, 'Reminders', [msg('them', 'Filming it this weekend insha’Allah')]),
+      mk('c5', 'Sample: Omar T.', 'sample.omar', 'trial_review', 21900, 27800, 'Skits', [msg('them', 'It is up! Let me know what you think')]),
+      mk('c6', 'Sample: Layla M.', 'sample.layla', 'long_term', 61200, 88400, 'Family stories', [msg('them', 'Next one goes up Friday')]),
+      mk('c8', 'Sample: Amina D.', 'sample.amina', 'email_sent', 47800, 71500, 'Modest fashion', [msg('us', 'Salam Amina, I would love to set up a quick call about working with QuranScroll.', -2)], { source: 'email', email: 'amina@example.com', added_by: 'Gmail', stage_changed_at: iso(-2) }),
+      mk('c9', 'Sample: Tariq B.', 'sample.tariq', 'email_replied', 15900, 20400, 'Deen reminders', [msg('us', 'Salam Tariq, are you open to a call this week?', -3), msg('them', 'Walaikum salam, sounds good. What days work for you?', -1)], { source: 'email', email: 'tariq@example.com', added_by: 'Gmail' }),
+      mk('c7', 'Sample: Zayd H.', 'sample.zayd', 'ghosted', 6300, 9100, 'Vlogs', []),
+    ],
+    deals: [
+      { id: 'x4', creator_id: 'c4', kind: 'trial', structure: 'per_video', videos: 1, price_per_video: 50, posts_per_week: 1, first_payment_pct: 0, status: 'active' },
+      { id: 'x5', creator_id: 'c5', kind: 'trial', structure: 'per_video', videos: 1, price_per_video: 40, posts_per_week: 1, first_payment_pct: 0, status: 'active' },
+      { id: 'x6', creator_id: 'c6', kind: 'long_term', structure: 'retainer', retainer_monthly: 300, months: 1, posts_per_week: 1, first_payment_pct: 0, status: 'active' },
+    ],
+    posts: [
+      { id: 'p4', creator_id: 'c4', deal_id: 'x4', status: 'scheduled', due_date: day(3), platform: 'instagram' },
+      { id: 'p5', creator_id: 'c5', deal_id: 'x5', status: 'posted', due_date: day(-8), posted_at: day(-8), views: 26400, platform: 'instagram' },
+      { id: 'p6', creator_id: 'c6', deal_id: 'x6', status: 'scheduled', due_date: day(2), platform: 'instagram' },
+    ],
+    payments: [
+      { id: 'y5', creator_id: 'c5', deal_id: 'x5', amount: 40, label: 'Trial reel', paid_at: day(-2), method: 'paypal' },
+      { id: 'y6', creator_id: 'c6', deal_id: 'x6', amount: 300, label: 'This month', due_date: day(5) },
+    ],
+    unsure: [{ id: 'u1', handle: 'sample.user1', text: 'Quran' , why: 'Only sent the word “Quran”, so probably wants the app link' }, { id: 'u2', handle: 'sample.user2', text: 'Do you guys do promos?', why: 'Could be a creator, not clear yet' }],
+    log: {},
+  };
+  const logIt = (id, text, actor = 'AI') => { (DB.log[id] ||= []).unshift({ text, actor, at: iso(0) }); };
+  DB.creators.forEach((c) => { logIt(c.id, c.source === 'email' ? 'Added when you emailed them' : 'Came in from an Instagram DM', c.added_by); if (c.auto_note) logIt(c.id, c.auto_note); });
+  const upsert = (list, o) => { const row = list.find((x) => x.id === o.id); if (row) return Object.assign(row, o); const r = { ...o, id: nid() }; list.push(r); return r; };
+  async function api(action, p = {}) {
+    switch (action) {
+      case 'load': return structuredClone(DB);
+      case 'stage_set': { const c = DB.creators.find((x) => x.id === p.id); if (p.stage === 'trial_review') DB.posts.filter((x) => x.creator_id === c.id && x.status === 'scheduled').forEach((x) => Object.assign(x, { status: 'posted', posted_at: day(0) })); c.stage = p.stage; c.stage_changed_at = iso(0); logIt(c.id, `Moved to ${STAGE[p.stage]}`, 'You'); return {}; }
+      case 'activity': return DB.log[p.creator_id] || [];
+      case 'note_add': logIt(p.creator_id, p.text, 'You'); return {};
+      case 'creator_save': return upsert(DB.creators, { created_at: iso(0), stage_changed_at: iso(0), messages: [], ...p.creator });
+      case 'creator_delete': DB.creators = DB.creators.filter((c) => c.id !== p.id); return {};
+      case 'deal_save': return upsert(DB.deals, { status: 'active', ...p.deal });
+      case 'deal_activate': { const d = DB.deals.find((x) => x.id === p.id); d.status = 'active'; DB.posts.push({ id: nid(), creator_id: d.creator_id, deal_id: d.id, status: 'scheduled', due_date: day(7), platform: 'instagram' }); DB.payments.push({ id: nid(), creator_id: d.creator_id, deal_id: d.id, amount: dealValue(d), label: d.structure === 'retainer' ? 'First month' : 'Trial reel', due_date: day(14) }); return {}; }
+      case 'deal_delete': DB.deals = DB.deals.filter((x) => x.id !== p.id); return {};
+      case 'post_save': return upsert(DB.posts, p.post);
+      case 'post_delete': DB.posts = DB.posts.filter((x) => x.id !== p.id); return {};
+      case 'payment_save': return upsert(DB.payments, p.payment);
+      case 'payment_delete': DB.payments = DB.payments.filter((x) => x.id !== p.id); return {};
+      case 'settings_save': Object.assign(DB.settings, p); return {};
+      case 'invite_send': { const c = DB.creators.find((x) => x.id === p.id); c.stage = 'call_booked'; c.meeting_at = p.at; c.invite_sent = p.to; c.email = p.to; c.stage_changed_at = iso(0); logIt(c.id, `Meeting invite sent to ${p.to}`, 'You'); return {}; }
+      case 'sort_dm': { const u = DB.unsure.find((x) => x.id === p.id); DB.unsure = DB.unsure.filter((x) => x.id !== p.id); if (p.creator) { const c = mk(nid(), '@' + u.handle, u.handle, 'replied', null, null, null, [msg('them', u.text)]); DB.creators.unshift(c); logIt(c.id, 'You marked this person as a creator', 'You'); fillViews(c, 14200, 22500); } return {}; }
+      default: toast('Not in this preview', true); throw new Error('preview');
+    }
+  }
+  const redraw = async () => { S = await api('load'); renderTabs(); render(); if (openId) openCreator(openId); };
+  function fillViews(c, avg, fol) { setTimeout(() => { c.avg_views = avg; c.followers = fol; logIt(c.id, `Checked their last 12 reels: about ${fmt(avg)} views each`); redraw(); toast(`${c.name}: average views filled in`); }, 2600); }
+  let step = 0, demoC = null, demoE = null;
+  const STEPS = ['Send a test DM', 'They agree on a time', 'Email a creator', 'They email back', 'Start over'];
+  function demoBar() {
+    const b = $('demoBtn'); b.textContent = STEPS[step];
+    b.onclick = async () => {
+      closeAll(); tab = 'creators'; query = '';
+      if (step === 0) { demoC = mk(nid(), 'Sample: Idris N.', 'sample.idris', 'replied', null, null, null, [msg('them', 'Salam, I make Islamic reels and would love to work with you')]); DB.creators.unshift(demoC); logIt(demoC.id, 'Came in from an Instagram DM', 'ManyChat'); phase = 'dms'; toast('New DM from @sample.idris'); fillViews(demoC, 23800, 36700); }
+      else if (step === 1) { demoC.messages.push(msg('us', 'Can you do Friday at 1 PM PT?'), msg('them', 'Friday at 1 is perfect. My email is idris@example.com')); demoC.stage = 'call_booked'; { const f = new Date(); f.setDate(f.getDate() + ((5 - f.getDay() + 7) % 7 || 7)); f.setHours(13, 0, 0, 0); demoC.meeting_at = f.toISOString(); } demoC.stage_changed_at = iso(0); demoC.auto_note = 'Moved to Meeting scheduled from the DMs: “Friday at 1 is perfect”'; logIt(demoC.id, demoC.auto_note); phase = 'meeting'; toast('Moved to Meeting scheduled'); }
+      else if (step === 2) { demoE = mk(nid(), 'Sample: Noor F.', 'sample.noor', 'email_sent', null, null, null, [msg('us', 'Salam Noor, I would love to set up a quick call about working with QuranScroll.')], { source: 'email', email: 'noor@example.com', added_by: 'Gmail', stage_changed_at: iso(0) }); DB.creators.unshift(demoE); logIt(demoE.id, 'Added when you emailed them', 'Gmail'); phase = 'emails'; toast('Email sent to Noor'); fillViews(demoE, 32100, 48300); }
+      else if (step === 3) { demoE.messages.push(msg('them', 'Salam! Yes, I would love to hear more.')); demoE.stage = 'email_replied'; demoE.stage_changed_at = iso(0); logIt(demoE.id, 'They replied to your email', 'Gmail'); phase = 'emails'; toast('Noor replied'); }
+      else { DB.creators = DB.creators.filter((c) => c !== demoC && c !== demoE); phase = 'dms'; }
+      step = (step + 1) % STEPS.length; await redraw(); demoBar();
+    };
+  }
+  demoBar(); load();
+})();
+</script>
+</body>
+</html>
