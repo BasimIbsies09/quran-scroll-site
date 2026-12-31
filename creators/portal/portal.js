@@ -1,4 +1,4 @@
-/* Creator portal: sign up, apply, submit videos, see pay. Data comes from the cp_*
+/* Creator portal: join, submit videos, see pay. Data comes from the cp_*
    database functions (supabase/migrations/20261230000000_creator_platform.sql);
    every rule is enforced there, this page only shows it. */
 (() => {
@@ -13,6 +13,9 @@
   const month = (d) => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   const PLAT = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube' };
   const PAY = { paypal: ['PayPal', 'PayPal email'], wise: ['Wise', 'Wise email or @username'], zelle: ['Zelle (US)', 'Zelle email or phone'], venmo: ['Venmo (US)', 'Venmo @username'] };
+
+  // Shown before anyone is logged in. Same numbers as cp_terms(); the database test checks.
+  const TERMS = {"version":"2026-12-26","sharePercent":10,"shareMonths":12,"cpm":1,"minViews":5000,"maxViews":100000,"countDays":14,"bonus50k":25,"bonus100k":50,"subsBonus":50,"subsNeeded":10,"monthlyCap":300,"trialDays":30,"minPayout":25};
 
   // ---------- session ----------
   const KEY = 'qs-creator-session';
@@ -47,7 +50,7 @@
   };
 
   // ---------- helpers ----------
-  let D = null, step = 0, busy = false;
+  let D = null, busy = false;
   const top = (end = '') => `<header class="top"><img src="/icon.png" alt="" width="38" height="38"><b>Quran Scroll<small>Creator program</small></b><div class="end">${end}</div></header>`;
   const show = (html) => { root.innerHTML = html; };
   const toast = (t) => { document.querySelector('.toast')?.remove(); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2800); };
@@ -66,31 +69,46 @@
   }
   const go = (h) => { if (location.hash === h) render(); else location.hash = h; };
 
-  // ---------- log in, sign up, new password ----------
+  // ---------- log in, join, new password ----------
+  const joinFields = (v = {}) => `<label>Where do you post?<select name="platform">${opts(Object.entries(PLAT), v.platform)}</select></label>
+        <label>Your username there<input name="handle" required maxlength="120" autocapitalize="none" autocorrect="off" placeholder="@yourname" value="${esc(v.handle)}"><small>Your main account. People who use your link will see it.</small></label>
+        <div><details><summary>What you get paid</summary><div>${payTerms(TERMS)}</div></details>${rules()}</div>
+        <label class="check"><input type="checkbox" name="adult" required ${v.adult ? 'checked' : ''}><span>I’m 18 or over.</span></label>
+        <label class="check"><input type="checkbox" name="agree" required ${v.agree ? 'checked' : ''}><span>I agree to the pay terms and the ground rules, and I’ll follow them on every video.</span></label>`;
+  const join = async (v) => { D = await rpc('cp_join', { p_platform: v.platform, p_handle: v.handle, p_adult: v.adult === 'on', p_agree: v.agree === 'on' }); };
+  /** An account that exists but hasn't joined yet (for example, the username was refused). */
+  function finish(v, msg) {
+    show(`${top('<button class="btn alt mini" data-out>Log out</button>')}<div class="head"><h1>One last step</h1></div>
+      <form class="card" id="f">${joinFields(v)}<p class="err" role="alert">${esc(msg || '')}</p><button class="btn" type="submit">Start creating</button></form>`);
+    onForm('#f', async (x) => { await join(x); go('#home'); scrollTo(0, 0); });
+    if (msg) root.querySelector('.err').scrollIntoView({ block: 'center' });
+  }
   function auth(mode, msg) {
     D = null;
     const up = mode === 'signup';
     show(`${top()}
-      <div class="head"><h1>${up ? 'Create your creator account' : 'Welcome back'}</h1>
-      <p>${up ? 'Then a short application. It takes about three minutes.' : 'Log in to see your videos and pay.'}</p></div>
+      <div class="head"><h1>${up ? 'Join the creator program' : 'Welcome back'}</h1>
+      <p>${up ? 'No application. You get your code and video ideas right away.' : 'Log in to see your videos and pay.'}</p></div>
       <form class="card" id="f">
         ${up ? '<label>Your name<input name="name" autocomplete="name" required maxlength="80"><small>Only we see this.</small></label>' : ''}
         <label>Email<input name="email" type="email" autocomplete="email" inputmode="email" required maxlength="200"></label>
         <label>Password<input name="password" type="password" autocomplete="${up ? 'new-password' : 'current-password'}" required ${up ? 'minlength="8" maxlength="72"' : ''}>${up ? '<small>At least 8 characters.</small>' : ''}</label>
         ${up ? '<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>' : ''}
+        ${up ? joinFields() : ''}
         <p class="err" role="alert">${esc(msg || '')}</p>
-        <button class="btn" type="submit">${up ? 'Create account' : 'Log in'}</button>
+        <button class="btn" type="submit">${up ? 'Join and start' : 'Log in'}</button>
       </form>
-      <div class="btns"><a class="link" href="${up ? '#login' : '#signup'}">${up ? 'I already have an account' : 'Create an account'}</a>
+      <div class="btns"><a class="link" href="${up ? '#login' : '#signup'}">${up ? 'I already have an account' : 'Join the program'}</a>
       ${up ? '' : `<a class="link" href="mailto:${HELP}?subject=${encodeURIComponent('Creator portal password')}">Forgot your password? Email us</a>`}</div>
       <p class="sm mut">${up ? 'We use your details to run the program and pay you. See the <a href="/privacy/">privacy policy</a>.' : ''} <a href="/creators/">How the program works</a></p>`);
     onForm('#f', async (v) => {
       if (up) {
-        await call('/functions/v1/creator-portal', { action: 'signup', ...v }, { anon: true });
+        await call('/functions/v1/creator-portal', { action: 'signup', name: v.name, email: v.email, password: v.password, website: v.website }, { anon: true });
       }
       await login(v.email, v.password);
-      history.replaceState(null, '', '#home');
-      await load();
+      history.replaceState(null, '', '#home'); scrollTo(0, 0);
+      if (!up) return load();
+      try { await join(v); render(); } catch (e) { if (e.out) throw e; finish(v, e.message); }
     });
   }
   function newPassword(token) {
@@ -105,58 +123,6 @@
       }
       await call('/auth/v1/user', { password: v.password }, { method: 'PUT' });
       history.replaceState(null, '', '#home'); toast('Password saved'); await load();
-    });
-  }
-
-  // ---------- application ----------
-  const DRAFT = 'qs-creator-draft';
-  let form = null;
-  function apply() {
-    const m = D.member, T = D.terms;
-    if (!form) {
-      let saved = {}; try { saved = JSON.parse(sessionStorage.getItem(DRAFT)) || {}; } catch {}
-      form = { name: m.name, viewers: m.viewers, residence: m.residence, about: m.about, code_wanted: m.code_wanted || '', adult: m.adult, accounts: m.accounts.length ? m.accounts : [{}], ...(saved.id === m.id ? saved.form : {}) };
-    }
-    const titles = ['Where do you post?', 'About you', 'The deal'];
-    const bar = `<div class="bar" role="img" aria-label="Step ${step + 1} of 3">${[0, 1, 2].map((i) => `<i${i <= step ? ' class="on"' : ''}></i>`).join('')}</div>`;
-    let f = '';
-    if (step === 0) f = `${form.accounts.map((a, i) => `<div class="acct" data-i="${i}">
-        <label>Platform<select name="platform">${opts(Object.entries(PLAT), a.platform)}</select></label>
-        <label>Followers<input name="followers" inputmode="numeric" maxlength="20" value="${esc(a.followers)}" placeholder="5,000"></label>
-        <label class="full">Username<input name="handle" value="${esc(a.handle)}" placeholder="@yourname" autocapitalize="none" autocorrect="off" maxlength="60" ${i ? '' : 'required'}></label></div>`).join('')}
-      ${form.accounts.length < 4 ? '<button type="button" class="link" id="more">+ Add another account</button>' : ''}
-      <p class="sm mut">No follower minimum. Put your main account first: people who open your link will see that username.</p>`;
-    if (step === 1) f = `
-      <label>Where are most of your viewers?<input name="viewers" required maxlength="200" value="${esc(form.viewers)}" placeholder="US, then UK"><small>Your platform’s stats show this under audience or followers.</small></label>
-      <label>What do you usually post?<textarea name="about" required maxlength="1000" placeholder="A sentence or two is fine">${esc(form.about)}</textarea></label>
-      <label>Which country do you live in?<input name="residence" required maxlength="80" autocomplete="country-name" value="${esc(form.residence)}"></label>
-      <label>The code you’d like<input name="code_wanted" required pattern="[A-Za-z0-9_]{2,24}" maxlength="24" autocapitalize="none" autocorrect="off" value="${esc(form.code_wanted)}" placeholder="yourname"><small>Viewers type this in the app. Letters and numbers, no spaces.</small></label>`;
-    if (step === 2) f = `${payTerms(T)}
-      <div>${rules()}</div>
-      <label class="check"><input type="checkbox" name="adult" required ${form.adult ? 'checked' : ''}><span>I’m 18 or over.</span></label>
-      <label class="check"><input type="checkbox" name="agree" required><span>I agree to the pay terms, the pay details and the ground rules above. If I’m accepted, I’ll follow them on every video.</span></label>`;
-    show(`${top('<button class="btn alt mini" data-out>Log out</button>')}
-      ${bar}<div class="head"><h1>${titles[step]}</h1>${step === 2 ? '<p>Read this once. It’s what you agree to if we accept you.</p>' : ''}</div>
-      <form class="card" id="f">${f}<p class="err" role="alert"></p>
-      <button class="btn" type="submit">${step < 2 ? 'Continue' : m.status === 'submitted' ? 'Save changes' : 'Send application'}</button>
-      ${step ? '<button class="link" type="button" id="back">Back</button>' : ''}</form>`);
-    const el = root.querySelector('#f');
-    const keep = () => {
-      if (step === 0) form.accounts = [...el.querySelectorAll('.acct')].map((d) => ({ platform: d.querySelector('[name=platform]').value, followers: d.querySelector('[name=followers]').value, handle: d.querySelector('[name=handle]').value }));
-      else if (step === 1) for (const k of ['viewers', 'about', 'residence', 'code_wanted']) form[k] = el.elements[k].value;
-      else form.adult = el.elements.adult.checked;
-      try { sessionStorage.setItem(DRAFT, JSON.stringify({ id: m.id, form })); } catch {}
-    };
-    el.addEventListener('input', keep);
-    root.querySelector('#more')?.addEventListener('click', () => { keep(); form.accounts.push({}); apply(); });
-    root.querySelector('#back')?.addEventListener('click', () => { keep(); step--; apply(); scrollTo(0, 0); });
-    onForm('#f', async (v) => {
-      keep();
-      if (step < 2) { step++; apply(); scrollTo(0, 0); return; }
-      try { D = await rpc('cp_save_application', { p: { ...form, agree: v.agree === 'on' }, p_submit: true }); }
-      catch (e) { if (/code/i.test(e.message)) { step = 1; apply(); root.querySelector('.err').textContent = e.message; return; } throw e; }
-      try { sessionStorage.removeItem(DRAFT); } catch {}
-      form = null; step = 0; go('#home'); scrollTo(0, 0);
     });
   }
 
@@ -187,19 +153,6 @@
       <li><b>Be truthful.</b> Only say what’s true for you. No made-up reviews or numbers.</li>
       <li><b>Don’t speak for Allah.</b> No “Allah wants you to see this”, and no promises of reward for sharing or downloading. Leave rulings to scholars.</li>
       <li><b>No bought views, followers or installs.</b> We don’t pay for those videos.</li></ul></div></details>`;
-
-  // ---------- waiting / declined ----------
-  function waiting() {
-    const m = D.member;
-    const end = '<button class="btn alt mini" data-out>Log out</button>';
-    if (m.status === 'declined') return show(`${top(end)}<div class="head"><h1>It isn’t a match right now</h1></div><div class="card"><p>Thank you for applying, ${esc(m.name)}.${m.decision_note ? ' ' + esc(m.decision_note) : ''}</p><p>If things change, write to <a class="brk" href="mailto:${HELP}">${HELP}</a>.</p></div>`);
-    show(`${top(end)}<div class="head"><h1>We have your application</h1><p>We look at every one ourselves. Log in here to see the answer. We may also message you on the account you gave us.</p></div>
-      <div class="card"><ol class="steps"><li class="done"><b>Application sent</b><span class="sm">${date(m.submitted_at)}</span></li><li><b>We review your account</b></li><li><b>You get your code and link</b></li></ol>
-      <button class="btn alt" id="edit">Change my application</button></div>
-      <div class="head"><h2>While you wait: what works</h2><p>Please don’t post yet. Only videos posted after you’re accepted count.</p></div>${library(true)}`);
-    root.querySelector('#edit').onclick = () => { step = 0; apply(); };
-    wireEmbeds();
-  }
 
   // ---------- approved ----------
   const TABS = [['home', 'Home', 'M4 11l8-7 8 7v9h-5v-6H9v6H4z'], ['videos', 'Videos', 'M4 5h16v14H4zM10 9l5 3-5 3z'], ['ideas', 'Ideas', 'M9 18h6M10 21h4M8 15a6 6 0 118 0z'], ['pay', 'Pay', 'M4 7h16v12H4zM4 11h16M15 15h2'], ['guide', 'Guide', 'M6 4h12v16H6zM9 8h6M9 12h6']];
@@ -239,8 +192,8 @@
   const videos = () => `<div class="head"><h1>Your videos</h1></div>${D.member.status === 'approved' ? '<a class="btn" href="#submit">Submit a video</a>' : ''}
       ${D.posts.length ? D.posts.map(postCard).join('') : '<div class="card"><p>Nothing here yet. Post your first video, then paste its link here.</p></div>'}`;
 
-  function library(readonly) {
-    const L = D.library, idea = (l) => `<details><summary>${esc(l.title)}</summary><div>${l.hook ? `<p class="hook">“${esc(l.hook)}”</p>` : ''}<p>${esc(l.body)}</p>${readonly || D.member.status !== 'approved' ? '' : `<a class="btn alt mini" href="#submit-${l.id}">I posted this one</a>`}</div></details>`;
+  function library() {
+    const L = D.library, idea = (l) => `<details><summary>${esc(l.title)}</summary><div>${l.hook ? `<p class="hook">“${esc(l.hook)}”</p>` : ''}<p>${esc(l.body)}</p>${D.member.status !== 'approved' ? '' : `<a class="btn alt mini" href="#submit-${l.id}">I posted this one</a>`}</div></details>`;
     const ex = (l) => { const id = (String(l.url).match(/tiktok\.com\/@[^/]+\/video\/(\d+)/) || [])[1], yt = (String(l.url).match(/(?:shorts\/|v=|youtu\.be\/)([\w-]{6,})/) || [])[1];
       return `<article class="card"><div class="row"><h3>${esc(l.title)}</h3>${l.views ? `<b class="num">${compact(l.views)} views</b>` : ''}</div>${l.hook ? `<p class="hook">“${esc(l.hook)}”</p>` : ''}<p>${esc(l.body)}</p>
       <p class="sm mut">${esc(l.source || '')}${l.checked_on ? `. Views checked ${date(l.checked_on)}` : ''}</p>
@@ -250,7 +203,7 @@
   }
   const compact = (n) => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : num(n);
   const ideas = () => `<div class="head"><h1>What to make</h1><p>Ideas in this list are already approved. Use your own words.</p></div>${library()}
-      ${D.member.status === 'approved' ? '<section class="card"><h2>Have your own idea?</h2><p>Send it to us first. We say yes to the idea, never to your opinion.</p><a class="btn alt" href="#pitch">Send an idea</a></section>' : ''}`;
+      ${D.member.status === 'approved' ? '<section class="card"><h2>Have your own idea?</h2><p>Send it to us first, so you know we can pay for it.</p><a class="btn alt" href="#pitch">Send an idea</a></section>' : ''}`;
 
   function pay() {
     const m = D.member, b = D.balance;
@@ -316,8 +269,7 @@
     if (!ses) return auth(h === 'login' ? 'login' : 'signup');
     if (!D) return load();
     const s = D.member.status;
-    if (s === 'draft') return apply();
-    if (s === 'submitted' || s === 'declined') return waiting();
+    if (s === 'draft') return finish();
     const [view, id] = h.split('-'), post = D.posts.find((p) => String(p.id) === id), can = s === 'approved';
     let on = 'home', html;
     if (view === 'videos') [on, html] = ['videos', videos()];
@@ -363,7 +315,7 @@
     if (t.dataset.copy) { try { await navigator.clipboard.writeText(t.dataset.copy); toast('Copied'); } catch { toast('Press and hold to copy'); } }
     else if ('out' in t.dataset) {
       if (ses) call('/auth/v1/logout?scope=local', {}).catch(() => {});
-      setSes(null); D = null; form = null; step = 0; try { sessionStorage.removeItem(DRAFT); } catch {}
+      setSes(null); D = null;
       history.replaceState(null, '', '#login'); auth('login');
     } else if (!t.dataset.sure) { t.dataset.sure = 1; t.textContent = 'Tap again to withdraw'; }
     else { try { D = await rpc('cp_withdraw', { p_post: Number(t.dataset.withdraw) }); render(); toast('Withdrawn'); } catch (err) { toast(err.message); } }
