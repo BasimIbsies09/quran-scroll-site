@@ -15,7 +15,7 @@
   const PAY = { paypal: ['PayPal', 'PayPal email'], wise: ['Wise', 'Wise email or @username'], zelle: ['Zelle (US)', 'Zelle email or phone'], venmo: ['Venmo (US)', 'Venmo @username'] };
 
   // Shown before anyone is logged in. Same numbers as cp_terms(); the database test checks.
-  const TERMS = {"version":"2026-12-26","sharePercent":10,"shareMonths":12,"cpm":1,"minViews":5000,"maxViews":100000,"countDays":14,"bonus50k":25,"bonus100k":50,"subsBonus":50,"subsNeeded":10,"monthlyCap":300,"trialDays":30,"minPayout":25};
+  const TERMS = {"version":"2026-12-31","sharePercent":10,"shareMonths":12,"cpm":1,"minViews":5000,"maxViews":100000,"countDays":14,"bonus50k":25,"bonus100k":50,"subsBonus":50,"subsNeeded":10,"monthlyCap":300,"trialDays":30,"minPayout":25};
 
   // ---------- session ----------
   const KEY = 'qs-creator-session';
@@ -131,14 +131,14 @@
       <div class="row"><div><b>Views</b><p class="sm">Videos with ${num(T.minViews)} views or more, up to ${num(T.maxViews)} views each</p></div><b class="num">${usd(T.cpm, 1)} per 1,000</b></div>
       <div class="row"><div><b>50,000 views</b><p class="sm">Bonus for that video</p></div><b class="num">+${usd(T.bonus50k, 1)}</b></div>
       <div class="row"><div><b>100,000 views</b><p class="sm">Another bonus for the same video</p></div><b class="num">+${usd(T.bonus100k, 1)}</b></div>
-      <div class="row"><div><b>${T.subsNeeded} new subscribers</b><p class="sm">From your code in one month</p></div><b class="num">+${usd(T.subsBonus, 1)}</b></div>
+      <div class="row"><div><b>${T.subsNeeded} new subscribers</b><p class="sm">From your code in one month. Needs an approved video.</p></div><b class="num">+${usd(T.subsBonus, 1)}</b></div>
       <div class="row"><div><b>Your code</b><p class="sm">Of what subscribers pay after Apple’s fee, for ${T.shareMonths} months</p></div><b class="num">${T.sharePercent}%</b></div>
       </div><p>Views and bonuses are capped at <b>${usd(T.monthlyCap, 1)} a month</b>. Your first ${T.trialDays} days of posting share one ${usd(T.monthlyCap, 1)} cap.</p>
       <div><details><summary>The pay details</summary><div><ul class="plain">
         <li><b>Counting.</b> We count views ${T.countDays} days after you post, from your platform’s own stats. Bought or boosted views don’t count.</li>
         <li><b>Views and bonuses</b> are paid the month after we count them. Anything over the cap doesn’t roll over.</li>
         <li><b>First ${T.trialDays} days.</b> The one cap covers every view payment and bonus from that time, the subscriber bonus included.</li>
-        <li><b>Subscriber bonus.</b> Once a month at most. It counts first payments that weren’t refunded, so we work it out two weeks after the month ends.</li>
+        <li><b>Subscriber bonus.</b> Once a month at most. You need an approved video posted by the end of that month. It counts first payments that weren’t refunded, so we work it out two weeks after the month ends.</li>
         <li><b>Code earnings</b> come later, because Apple pays us 30 to 45 days after the month ends. Refunds are taken off. The first code someone enters is the one that stays.</li>
         <li><b>Minimum payout</b> is ${usd(T.minPayout, 1)}. Smaller amounts roll over. We pay in US dollars and may ask for tax details before your first payment.</li>
         <li><b>If rates change</b> we tell you 14 days ahead. Videos already agreed, and people who already added your code, keep the old rates.</li>
